@@ -4,6 +4,7 @@ import {
   BookOpen,
   CalendarCheck2,
   CalendarDays,
+  Download,
   Moon,
   Plus,
   Sparkles,
@@ -22,6 +23,7 @@ interface HeaderProps {
   onOpenEventsManager: () => void;
   onOpenHolidays: () => void;
   onOpenNotifications: () => void;
+  onOpenInstallApp?: () => void;
   onOpenAddEvent: () => void;
   eventsCount: number;
   notificationsEnabled: boolean;
@@ -42,6 +44,7 @@ export function Header({
   onOpenEventsManager,
   onOpenHolidays,
   onOpenNotifications,
+  onOpenInstallApp,
   onOpenAddEvent,
   eventsCount,
   notificationsEnabled,
@@ -156,6 +159,18 @@ export function Header({
             />
             <span className="hidden md:inline">Nhắc lịch</span>
           </button>
+
+          {onOpenInstallApp && (
+            <button
+              type="button"
+              onClick={onOpenInstallApp}
+              title="Cài đặt Lịch Việt (Android, iPhone, Windows)"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-sm font-semibold text-emerald-800 shadow-2xs transition hover:bg-emerald-100 active:scale-[0.98] dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200 dark:hover:bg-emerald-900/60"
+            >
+              <Download className="h-4 w-4" />
+              <span className="hidden md:inline">Cài app</span>
+            </button>
+          )}
 
           <button
             type="button"

@@ -6,6 +6,7 @@ import { EventsManagerModal } from './components/EventsManagerModal';
 import { GoodDayFinderModal } from './components/GoodDayFinderModal';
 import { Header } from './components/Header';
 import { HolidayListModal } from './components/HolidayListModal';
+import { InstallAppModal } from './components/InstallAppModal';
 import { MonthCalendar } from './components/MonthCalendar';
 import { MonthHighlightsCard } from './components/MonthHighlightsCard';
 import { NotificationModal } from './components/NotificationModal';
@@ -20,6 +21,7 @@ import {
 } from './core/lunar';
 import { useEvents } from './hooks/useEvents';
 import { useLiveClock } from './hooks/useLiveClock';
+import { usePwaInstall } from './hooks/usePwaInstall';
 import { useTheme } from './hooks/useTheme';
 import {
   getTodaysDueReminders,
@@ -42,6 +44,7 @@ export function App() {
   } = useEvents();
 
   const { todaySolar, currentHour } = useLiveClock();
+  const { canPromptInstall, isInstalled, promptInstall } = usePwaInstall();
   const [selectedSolar, setSelectedSolar] = useState<SolarDate>(todaySolar);
   const [viewMonth, setViewMonth] = useState<number>(todaySolar.month);
   const [viewYear, setViewYear] = useState<number>(todaySolar.year);
@@ -54,6 +57,7 @@ export function App() {
   const [showEventModal, setShowEventModal] = useState(false);
   const [editingEvent, setEditingEvent] = useState<PersonalEvent | null>(null);
   const [showNotifications, setShowNotifications] = useState(false);
+  const [showInstallApp, setShowInstallApp] = useState(false);
 
   const [notificationSettings, setNotificationSettings] =
     useState<NotificationSettings>(loadNotificationSettings);
@@ -179,6 +183,7 @@ export function App() {
         onOpenEventsManager={() => setShowEventsManager(true)}
         onOpenHolidays={() => setShowHolidays(true)}
         onOpenNotifications={() => setShowNotifications(true)}
+        onOpenInstallApp={!isInstalled ? () => setShowInstallApp(true) : undefined}
         onOpenAddEvent={() => {
           setEditingEvent(null);
           setShowEventModal(true);
@@ -323,6 +328,14 @@ export function App() {
           onChangeSettings={setNotificationSettings}
           onSelectDate={handleSelectDate}
           onClose={() => setShowNotifications(false)}
+        />
+      )}
+
+      {showInstallApp && (
+        <InstallAppModal
+          canPromptInstall={canPromptInstall}
+          onPromptInstall={promptInstall}
+          onClose={() => setShowInstallApp(false)}
         />
       )}
     </div>
