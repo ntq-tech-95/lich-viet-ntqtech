@@ -7,6 +7,7 @@ import {
   Download,
   Flame,
   Info,
+  Pencil,
   Sparkles,
   Trash2,
   Upload,
@@ -28,9 +29,11 @@ import {
 interface DayDetailCardProps {
   dayInfo: FullDayInfo;
   isToday: boolean;
+  currentHour: number;
   events: PersonalEvent[];
   totalEventsCount: number;
   onAddEventForDay: () => void;
+  onEditEvent: (event: PersonalEvent) => void;
   onRemoveEvent: (id: string) => void;
   onExportEvents: () => string;
   onImportEvents: (rawText: string) => { added: number; total: number };
@@ -54,9 +57,11 @@ const CATEGORY_LABELS: Record<PersonalEvent['category'], string> = {
 export function DayDetailCard({
   dayInfo,
   isToday,
+  currentHour,
   events,
   totalEventsCount,
   onAddEventForDay,
+  onEditEvent,
   onRemoveEvent,
   onExportEvents,
   onImportEvents,
@@ -96,7 +101,6 @@ export function DayDetailCard({
     }
   };
 
-  const currentHour = new Date().getHours();
   const currentChiIdx = Math.floor(((currentHour + 1) % 24) / 2);
 
   const yearZodiacSymbol = ZODIAC_CHIBI_SYMBOLS[astrology.yearCanChi.chiIndex];
@@ -301,18 +305,31 @@ export function DayDetailCard({
                       </div>
                       <div className="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
                         {ev.calendarType === 'lunar' ? 'Theo Âm lịch' : 'Theo Dương lịch'}
+                        {ev.calendarType === 'lunar' && ev.day === 30 && lunar.day === 29
+                          ? ' (tháng thiếu, nhắc ngày 29)'
+                          : ''}
                         {ev.repeatYearly ? ' · Lặp hàng năm' : ''}
                         {ev.note ? ` · ${ev.note}` : ''}
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => onRemoveEvent(ev.id)}
-                      aria-label={`Xóa sự kiện ${ev.title}`}
-                      className="rounded-lg p-1 text-stone-400 transition hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/50 dark:hover:text-red-400"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                    <div className="flex shrink-0 items-center gap-0.5">
+                      <button
+                        type="button"
+                        onClick={() => onEditEvent(ev)}
+                        aria-label={`Sửa sự kiện ${ev.title}`}
+                        className="rounded-lg p-1 text-stone-400 transition hover:bg-amber-100 hover:text-amber-700 dark:hover:bg-amber-950/50 dark:hover:text-amber-300"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onRemoveEvent(ev.id)}
+                        aria-label={`Xóa sự kiện ${ev.title}`}
+                        className="rounded-lg p-1 text-stone-400 transition hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/50 dark:hover:text-red-400"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
                   </li>
                 ))}
               </ul>

@@ -4,11 +4,15 @@ import {
   convertLunar2Solar,
   convertSolar2Lunar,
   formatLunarMonthName,
+  getDaysInLunarMonth,
+  getDaysInSolarMonth,
   getTodaySolar,
   jdFromDate,
+  jdToDate,
   type PersonalEvent,
   type SolarDate,
 } from '../core/lunar';
+import { matchesPersonalEventOnDay } from '../hooks/useEvents';
 
 export interface NotificationSettings {
   enabled: boolean;
@@ -16,6 +20,8 @@ export interface NotificationSettings {
   includePersonalEvents: boolean;
   hour: number;
   minute: number;
+  /** Số ngày nhắc trước (0 = chỉ nhắc đúng ngày, 1..3 = nhắc thêm trước N ngày) */
+  remindBeforeDays?: number;
 }
 
 export interface ScheduledReminderItem {
@@ -35,6 +41,7 @@ export const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = {
   includePersonalEvents: true,
   hour: 7,
   minute: 30,
+  remindBeforeDays: 0,
 };
 
 export function loadNotificationSettings(): NotificationSettings {
@@ -59,6 +66,26 @@ export function saveNotificationSettings(settings: NotificationSettings): void {
   }
 }
 
+function resolveLunarEventSolar(
+  day: number,
+  month: number,
+  lunarYear: number,
+): SolarDate | null {
+  const daysInMonth = getDaysInLunarMonth(month, lunarYear, false);
+  if (daysInMonth === 0) return null;
+  const effectiveDay = Math.min(day, daysInMonth);
+  return convertLunar2Solar(effectiveDay, month, lunarYear, false);
+}
+
+function resolveSolarEventDate(
+  day: number,
+  month: number,
+  year: number,
+): SolarDate {
+  const daysInMonth = getDaysInSolarMonth(month, year);
+  return { day: Math.min(day, daysInMonth), month, year };
+}
+
 /**
  * Tạo danh sách các lịch nhắc sắp tới (Mùng 1, Ngày Rằm & Sự kiện/Giỗ chạp cá nhân).
  * Giới hạn tối đa 40 thông báo gần nhất để tuân thủ giới hạn iOS/Android.
@@ -77,11 +104,35 @@ export function buildUpcomingReminders(
     todaySolar.month,
     todaySolar.year,
   );
+  const advanceDays = Math.max(0, Math.min(3, settings.remindBeforeDays ?? 0));
   const items: ScheduledReminderItem[] = [];
   let nextId = 1001;
 
   const makeTargetDate = (solar: SolarDate): Date =>
     new Date(solar.year, solar.month - 1, solar.day, settings.hour, settings.minute, 0, 0);
+
+  const pushAdvanceReminder = (
+    targetSolar: SolarDate,
+    eventLabel: string,
+    body: string,
+    kind: 'mung1-ram' | 'event',
+  ) => {
+    if (advanceDays <= 0) return;
+    const targetJd = jdFromDate(targetSolar.day, targetSolar.month, targetSolar.year);
+    const advanceSolar = jdToDate(targetJd - advanceDays);
+    const advanceAt = makeTargetDate(advanceSolar);
+    if (advanceAt.getTime() <= now.getTime()) return;
+    const prefix =
+      advanceDays === 1 ? 'Ngày mai:' : `Còn ${advanceDays} ngày tới:`;
+    items.push({
+      id: nextId++,
+      title: `${prefix} ${eventLabel}`,
+      body,
+      solar: targetSolar,
+      at: advanceAt,
+      kind,
+    });
+  };
 
   // 1. Nhắc Mùng 1 và Ngày Rằm (15) trong 6 tháng Âm lịch tới
   if (settings.includeMung1AndRam) {
@@ -92,16 +143,18 @@ export function buildUpcomingReminders(
         const solar = convertLunar2Solar(lunarDay, m, y, false);
         if (!solar) continue;
         const at = makeTargetDate(solar);
-        if (at.getTime() <= now.getTime()) continue;
-
         const monthLabel = formatLunarMonthName(m, false);
+        const shortLabel =
+          lunarDay === 1 ? `Mùng 1 ${monthLabel}` : `Ngày Rằm ${monthLabel}`;
+        const body = `Ngày ${String(solar.day).padStart(2, '0')}/${String(solar.month).padStart(2, '0')}/${solar.year} Dương lịch — Xem giờ Hoàng Đạo trên Lịch Việt.`;
+
+        pushAdvanceReminder(solar, shortLabel, body, 'mung1-ram');
+
+        if (at.getTime() <= now.getTime()) continue;
         items.push({
           id: nextId++,
-          title:
-            lunarDay === 1
-              ? `Hôm nay Mùng 1 ${monthLabel}`
-              : `Hôm nay Ngày Rằm ${monthLabel}`,
-          body: `Ngày ${String(solar.day).padStart(2, '0')}/${String(solar.month).padStart(2, '0')}/${solar.year} Dương lịch — Xem giờ Hoàng Đạo trên Lịch Việt.`,
+          title: `Hôm nay ${shortLabel}`,
+          body,
           solar,
           at,
           kind: 'mung1-ram',
@@ -122,25 +175,22 @@ export function buildUpcomingReminders(
 
       if (ev.calendarType === 'solar') {
         const baseYear = ev.repeatYearly ? todaySolar.year : (ev.year ?? todaySolar.year);
-        targetSolar = { day: ev.day, month: ev.month, year: baseYear };
+        targetSolar = resolveSolarEventDate(ev.day, ev.month, baseYear);
         if (ev.repeatYearly && makeTargetDate(targetSolar).getTime() <= now.getTime()) {
-          targetSolar = { day: ev.day, month: ev.month, year: baseYear + 1 };
+          targetSolar = resolveSolarEventDate(ev.day, ev.month, baseYear + 1);
         }
       } else {
         const baseLunarYear = ev.repeatYearly ? todayLunar.year : (ev.year ?? todayLunar.year);
-        targetSolar = convertLunar2Solar(ev.day, ev.month, baseLunarYear, false);
+        targetSolar = resolveLunarEventSolar(ev.day, ev.month, baseLunarYear);
         if (
           ev.repeatYearly &&
           (!targetSolar || makeTargetDate(targetSolar).getTime() <= now.getTime())
         ) {
-          targetSolar = convertLunar2Solar(ev.day, ev.month, baseLunarYear + 1, false);
+          targetSolar = resolveLunarEventSolar(ev.day, ev.month, baseLunarYear + 1);
         }
       }
 
       if (!targetSolar) continue;
-      const at = makeTargetDate(targetSolar);
-      if (at.getTime() <= now.getTime()) continue;
-
       const targetJd = jdFromDate(targetSolar.day, targetSolar.month, targetSolar.year);
       if (targetJd - todayJd > 366) continue;
 
@@ -148,11 +198,17 @@ export function buildUpcomingReminders(
         ev.calendarType === 'lunar'
           ? `${ev.day}/${ev.month} Âm lịch`
           : `${ev.day}/${ev.month} Dương lịch`;
+      const body = `${calLabel}${ev.note ? ` · ${ev.note}` : ''}`;
+
+      pushAdvanceReminder(targetSolar, ev.title, body, 'event');
+
+      const at = makeTargetDate(targetSolar);
+      if (at.getTime() <= now.getTime()) continue;
 
       items.push({
         id: nextId++,
         title: `Nhắc lịch: ${ev.title}`,
-        body: `${calLabel}${ev.note ? ` · ${ev.note}` : ''}`,
+        body,
         solar: targetSolar,
         at,
         kind: 'event',
@@ -176,11 +232,17 @@ function getTodaySolarFromDate(d: Date): SolarDate {
 export async function syncLocalNotifications(
   events: PersonalEvent[],
   settings: NotificationSettings,
+  options?: { requestWebPermission?: boolean },
 ): Promise<{ mode: 'native' | 'web'; scheduledCount: number; message: string }> {
   const upcoming = buildUpcomingReminders(events, settings);
 
   if (!Capacitor.isNativePlatform()) {
-    if (settings.enabled && typeof Notification !== 'undefined' && Notification.permission === 'default') {
+    if (
+      options?.requestWebPermission &&
+      settings.enabled &&
+      typeof Notification !== 'undefined' &&
+      Notification.permission === 'default'
+    ) {
       try {
         await Notification.requestPermission();
       } catch {
@@ -240,9 +302,11 @@ export async function syncLocalNotifications(
 export function getTodaysDueReminders(
   events: PersonalEvent[],
   settings: NotificationSettings,
+  todayOverride?: SolarDate,
 ): string[] {
   if (!settings.enabled) return [];
-  const today = getTodaySolar();
+  const today = todayOverride ?? getTodaySolar();
+  const todayJd = jdFromDate(today.day, today.month, today.year);
   const lunar = convertSolar2Lunar(today.day, today.month, today.year);
   const due: string[] = [];
 
@@ -253,15 +317,39 @@ export function getTodaysDueReminders(
 
   if (settings.includePersonalEvents) {
     for (const ev of events) {
-      const match =
-        ev.calendarType === 'solar'
-          ? ev.day === today.day && ev.month === today.month && (ev.repeatYearly || !ev.year || ev.year === today.year)
-          : !lunar.isLeapMonth &&
-            ev.day === lunar.day &&
-            ev.month === lunar.month &&
-            (ev.repeatYearly || !ev.year || ev.year === lunar.year);
-      if (match) due.push(ev.title);
+      if (matchesPersonalEventOnDay(ev, today, lunar)) {
+        due.push(ev.title);
+      }
     }
   }
+
+  const advanceDays = Math.max(0, Math.min(3, settings.remindBeforeDays ?? 0));
+  if (advanceDays > 0) {
+    const futureSolar = jdToDate(todayJd + advanceDays);
+    const futureLunar = convertSolar2Lunar(
+      futureSolar.day,
+      futureSolar.month,
+      futureSolar.year,
+    );
+    const prefix = advanceDays === 1 ? 'Ngày mai:' : `Còn ${advanceDays} ngày:`;
+
+    if (settings.includeMung1AndRam && !futureLunar.isLeapMonth) {
+      if (futureLunar.day === 1) {
+        due.push(`${prefix} Mùng 1 ${formatLunarMonthName(futureLunar.month, false)}`);
+      }
+      if (futureLunar.day === 15) {
+        due.push(`${prefix} Ngày Rằm ${formatLunarMonthName(futureLunar.month, false)}`);
+      }
+    }
+
+    if (settings.includePersonalEvents) {
+      for (const ev of events) {
+        if (matchesPersonalEventOnDay(ev, futureSolar, futureLunar)) {
+          due.push(`${prefix} ${ev.title}`);
+        }
+      }
+    }
+  }
+
   return due;
 }

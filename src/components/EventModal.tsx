@@ -1,40 +1,72 @@
-import { CalendarPlus, X } from 'lucide-react';
+import { CalendarPlus, Pencil, X } from 'lucide-react';
 import { useState } from 'react';
-import type { LunarDate, PersonalEvent, SolarDate } from '../core/lunar';
+import {
+  getDaysInSolarMonth,
+  type LunarDate,
+  type PersonalEvent,
+  type SolarDate,
+} from '../core/lunar';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 interface EventModalProps {
   selectedSolar: SolarDate;
   selectedLunar: LunarDate;
+  editingEvent?: PersonalEvent | null;
   onClose: () => void;
-  onSave: (event: Omit<PersonalEvent, 'id' | 'createdAt'>) => void;
+  onSave: (event: Omit<PersonalEvent, 'id' | 'createdAt'>, editingId?: string) => void;
 }
 
 export function EventModal({
   selectedSolar,
   selectedLunar,
+  editingEvent,
   onClose,
   onSave,
 }: EventModalProps) {
-  const [title, setTitle] = useState('');
-  const [note, setNote] = useState('');
-  const [calendarType, setCalendarType] = useState<'lunar' | 'solar'>('lunar');
-  const [category, setCategory] = useState<PersonalEvent['category']>('gio-chap');
-  const [repeatYearly, setRepeatYearly] = useState(true);
+  useEscapeKey(onClose);
 
-  const [day, setDay] = useState(selectedLunar.day);
-  const [month, setMonth] = useState(selectedLunar.month);
-  const [year, setYear] = useState(selectedLunar.year);
+  const isEditing = Boolean(editingEvent);
+  const [title, setTitle] = useState(editingEvent?.title ?? '');
+  const [note, setNote] = useState(editingEvent?.note ?? '');
+  const [calendarType, setCalendarType] = useState<'lunar' | 'solar'>(
+    editingEvent?.calendarType ?? 'lunar',
+  );
+  const [category, setCategory] = useState<PersonalEvent['category']>(
+    editingEvent?.category ?? 'gio-chap',
+  );
+  const [repeatYearly, setRepeatYearly] = useState(
+    editingEvent?.repeatYearly ?? true,
+  );
+
+  const [day, setDay] = useState(editingEvent?.day ?? selectedLunar.day);
+  const [month, setMonth] = useState(editingEvent?.month ?? selectedLunar.month);
+  const [year, setYear] = useState(
+    editingEvent?.year ??
+      (editingEvent?.calendarType === 'solar'
+        ? selectedSolar.year
+        : selectedLunar.year),
+  );
+
+  const maxDay =
+    calendarType === 'lunar'
+      ? 30
+      : getDaysInSolarMonth(month, repeatYearly ? 2024 : year);
+  const safeDay = Math.min(Math.max(1, day), maxDay);
 
   const handleSwitchCalendar = (nextType: 'lunar' | 'solar') => {
     setCalendarType(nextType);
-    if (nextType === 'lunar') {
-      setDay(selectedLunar.day);
-      setMonth(selectedLunar.month);
-      setYear(selectedLunar.year);
-    } else {
-      setDay(selectedSolar.day);
-      setMonth(selectedSolar.month);
-      setYear(selectedSolar.year);
+    if (!isEditing) {
+      if (nextType === 'lunar') {
+        setDay(selectedLunar.day);
+        setMonth(selectedLunar.month);
+        setYear(selectedLunar.year);
+      } else {
+        setDay(selectedSolar.day);
+        setMonth(selectedSolar.month);
+        setYear(selectedSolar.year);
+      }
+    } else if (nextType === 'lunar' && day > 30) {
+      setDay(30);
     }
   };
 
@@ -43,16 +75,27 @@ export function EventModal({
     const trimmed = title.trim();
     if (!trimmed) return;
 
-    onSave({
-      title: trimmed,
-      note: note.trim() || undefined,
-      calendarType,
-      day,
-      month,
-      year: repeatYearly ? undefined : year,
-      repeatYearly,
-      category,
-    });
+    const clampedMonth = Math.min(Math.max(1, month), 12);
+    const clampedDay = Math.min(
+      Math.max(1, safeDay),
+      calendarType === 'lunar'
+        ? 30
+        : getDaysInSolarMonth(clampedMonth, repeatYearly ? 2024 : year),
+    );
+
+    onSave(
+      {
+        title: trimmed,
+        note: note.trim() || undefined,
+        calendarType,
+        day: clampedDay,
+        month: clampedMonth,
+        year: repeatYearly ? undefined : year,
+        repeatYearly,
+        category,
+      },
+      editingEvent?.id,
+    );
     onClose();
   };
 
@@ -70,9 +113,13 @@ export function EventModal({
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <CalendarPlus className="h-5 w-5 text-red-600 dark:text-red-400" />
+            {isEditing ? (
+              <Pencil className="h-5 w-5 text-red-600 dark:text-red-400" />
+            ) : (
+              <CalendarPlus className="h-5 w-5 text-red-600 dark:text-red-400" />
+            )}
             <h2 className="text-lg font-bold text-stone-900 dark:text-stone-100">
-              Thêm sự kiện & Giỗ chạp
+              {isEditing ? 'Chỉnh sửa sự kiện' : 'Thêm sự kiện & Giỗ chạp'}
             </h2>
           </div>
           <button
@@ -157,8 +204,8 @@ export function EventModal({
               <input
                 type="number"
                 min={1}
-                max={calendarType === 'lunar' ? 30 : 31}
-                value={day}
+                max={maxDay}
+                value={safeDay}
                 onChange={(e) => setDay(Number(e.target.value))}
                 className="mt-1 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-sm text-stone-900 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100"
               />
@@ -223,7 +270,7 @@ export function EventModal({
               type="submit"
               className="rounded-xl bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800 dark:bg-red-600 dark:hover:bg-red-700"
             >
-              Lưu sự kiện
+              {isEditing ? 'Lưu thay đổi' : 'Lưu sự kiện'}
             </button>
           </div>
         </form>

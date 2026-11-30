@@ -13,6 +13,7 @@ import {
   WEEKDAYS,
   type SolarDate,
 } from '../core/lunar';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 interface DateConverterModalProps {
   initialSolar: SolarDate;
@@ -25,6 +26,8 @@ export function DateConverterModal({
   onClose,
   onSelectDate,
 }: DateConverterModalProps) {
+  useEscapeKey(onClose);
+
   const initialLunar = convertSolar2Lunar(
     initialSolar.day,
     initialSolar.month,

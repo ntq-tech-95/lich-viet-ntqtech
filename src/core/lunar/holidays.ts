@@ -1,3 +1,4 @@
+import { getDaysInLunarMonth } from './calendar';
 import type { Holiday, LunarDate, SolarDate } from './types';
 
 interface HolidayDef {
@@ -28,6 +29,13 @@ export const SOLAR_HOLIDAYS: HolidayDef[] = [
   { day: 13, month: 10, name: 'Ngày Doanh nhân Việt Nam', isMajor: false },
   { day: 20, month: 10, name: 'Ngày Phụ nữ Việt Nam', isMajor: false },
   { day: 20, month: 11, name: 'Ngày Nhà giáo Việt Nam', isMajor: false },
+  {
+    day: 24,
+    month: 11,
+    name: 'Ngày Văn hóa Việt Nam',
+    isMajor: true,
+    description: 'Ngày lễ lớn tôn vinh bản sắc và giá trị văn hóa Việt Nam (24/11)',
+  },
   { day: 22, month: 12, name: 'Ngày thành lập QĐND Việt Nam', isMajor: false },
   { day: 24, month: 12, name: 'Đêm Giáng sinh', isMajor: false },
   { day: 25, month: 12, name: 'Lễ Giáng sinh', isMajor: false },
@@ -73,6 +81,19 @@ export function getHolidaysForDate(solar: SolarDate, lunar: LunarDate): Holiday[
           type: 'lunar',
           isMajor: h.isMajor,
           description: h.description,
+        });
+      }
+    }
+
+    // Đêm Giao Thừa (ngày cuối cùng của tháng Chạp: 29 hoặc 30 tùy năm đủ/thiếu)
+    if (lunar.month === 12 && lunar.day >= 29) {
+      const lastDayOfYear = getDaysInLunarMonth(12, lunar.year, false);
+      if (lunar.day === lastDayOfYear) {
+        result.push({
+          name: 'Đêm Giao Thừa (Tất niên)',
+          type: 'lunar',
+          isMajor: true,
+          description: `Ngày cuối cùng của năm Âm lịch (${lastDayOfYear} tháng Chạp)`,
         });
       }
     }

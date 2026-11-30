@@ -10,10 +10,11 @@ import { NotificationModal } from './components/NotificationModal';
 import {
   getFullDayInfo,
   getNextTetCountdown,
-  getTodaySolar,
+  type PersonalEvent,
   type SolarDate,
 } from './core/lunar';
 import { useEvents } from './hooks/useEvents';
+import { useLiveClock } from './hooks/useLiveClock';
 import { useTheme } from './hooks/useTheme';
 import {
   getTodaysDueReminders,
@@ -28,13 +29,14 @@ export function App() {
   const {
     events,
     addEvent,
+    updateEvent,
     removeEvent,
     exportEventsJson,
     importEventsJson,
     getEventsForDay,
   } = useEvents();
 
-  const todaySolar = useMemo(() => getTodaySolar(), []);
+  const { todaySolar, currentHour } = useLiveClock();
   const [selectedSolar, setSelectedSolar] = useState<SolarDate>(todaySolar);
   const [viewMonth, setViewMonth] = useState<number>(todaySolar.month);
   const [viewYear, setViewYear] = useState<number>(todaySolar.year);
@@ -42,6 +44,7 @@ export function App() {
   const [showConverter, setShowConverter] = useState(false);
   const [showHolidays, setShowHolidays] = useState(false);
   const [showEventModal, setShowEventModal] = useState(false);
+  const [editingEvent, setEditingEvent] = useState<PersonalEvent | null>(null);
   const [showNotifications, setShowNotifications] = useState(false);
 
   const [notificationSettings, setNotificationSettings] =
@@ -55,8 +58,8 @@ export function App() {
   }, [events, notificationSettings]);
 
   const todaysReminders = useMemo(
-    () => getTodaysDueReminders(events, notificationSettings),
-    [events, notificationSettings],
+    () => getTodaysDueReminders(events, notificationSettings, todaySolar),
+    [events, notificationSettings, todaySolar],
   );
 
   const selectedDayInfo = useMemo(
@@ -133,9 +136,17 @@ export function App() {
             <DayDetailCard
               dayInfo={selectedDayInfo}
               isToday={isSelectedToday}
+              currentHour={currentHour}
               events={selectedDayEvents}
               totalEventsCount={events.length}
-              onAddEventForDay={() => setShowEventModal(true)}
+              onAddEventForDay={() => {
+                setEditingEvent(null);
+                setShowEventModal(true);
+              }}
+              onEditEvent={(ev) => {
+                setEditingEvent(ev);
+                setShowEventModal(true);
+              }}
               onRemoveEvent={removeEvent}
               onExportEvents={exportEventsJson}
               onImportEvents={importEventsJson}
@@ -188,8 +199,18 @@ export function App() {
         <EventModal
           selectedSolar={selectedDayInfo.solar}
           selectedLunar={selectedDayInfo.lunar}
-          onClose={() => setShowEventModal(false)}
-          onSave={addEvent}
+          editingEvent={editingEvent}
+          onClose={() => {
+            setShowEventModal(false);
+            setEditingEvent(null);
+          }}
+          onSave={(input, editingId) => {
+            if (editingId) {
+              updateEvent(editingId, input);
+            } else {
+              addEvent(input);
+            }
+          }}
         />
       )}
 

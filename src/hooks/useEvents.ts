@@ -1,7 +1,43 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { LunarDate, PersonalEvent, SolarDate } from '../core/lunar';
+import {
+  getDaysInLunarMonth,
+  getDaysInSolarMonth,
+  type LunarDate,
+  type PersonalEvent,
+  type SolarDate,
+} from '../core/lunar';
 
 const STORAGE_KEY = 'lich-viet-personal-events-v1';
+
+/**
+ * Kiểm tra sự kiện cá nhân có rơi vào ngày (solar, lunar) hay không.
+ * Hỗ trợ tự động quy đổi ngày 30 Âm lịch sang ngày 29 ở tháng thiếu (và 29/2 sang 28/2 ở năm không nhuận).
+ */
+export function matchesPersonalEventOnDay(
+  ev: PersonalEvent,
+  solar: SolarDate,
+  lunar: LunarDate,
+): boolean {
+  if (ev.calendarType === 'solar') {
+    if (ev.month !== solar.month) return false;
+    if (!ev.repeatYearly && ev.year && ev.year !== solar.year) return false;
+    const daysInMonth = getDaysInSolarMonth(solar.month, solar.year);
+    const effectiveDay = Math.min(ev.day, daysInMonth);
+    return solar.day === effectiveDay;
+  }
+
+  // Âm lịch: mặc định áp dụng vào tháng thường (tránh trùng vào tháng nhuận)
+  if (lunar.isLeapMonth) return false;
+  if (ev.month !== lunar.month) return false;
+  if (!ev.repeatYearly && ev.year && ev.year !== lunar.year) return false;
+
+  if (ev.day === lunar.day) return true;
+  // Ngày 30 Âm lịch trong tháng thiếu (29 ngày) tự động hiển thị vào ngày 29 (cuối tháng)
+  if (ev.day === 30 && lunar.day === 29) {
+    return getDaysInLunarMonth(lunar.month, lunar.year, false) === 29;
+  }
+  return false;
+}
 
 function isValidEvent(item: unknown): item is PersonalEvent {
   if (!item || typeof item !== 'object') return false;
@@ -63,6 +99,15 @@ export function useEvents() {
     [],
   );
 
+  const updateEvent = useCallback(
+    (id: string, input: Omit<PersonalEvent, 'id' | 'createdAt'>) => {
+      setEvents((prev) =>
+        prev.map((e) => (e.id === id ? { ...e, ...input } : e)),
+      );
+    },
+    [],
+  );
+
   const removeEvent = useCallback((id: string) => {
     setEvents((prev) => prev.filter((e) => e.id !== id));
   }, []);
@@ -108,16 +153,7 @@ export function useEvents() {
 
   const getEventsForDay = useCallback(
     (solar: SolarDate, lunar: LunarDate): PersonalEvent[] => {
-      return events.filter((ev) => {
-        if (ev.calendarType === 'solar') {
-          if (ev.day !== solar.day || ev.month !== solar.month) return false;
-          return ev.repeatYearly || !ev.year || ev.year === solar.year;
-        }
-        // Âm lịch: mặc định áp dụng vào tháng thường (tránh trùng vào tháng nhuận)
-        if (lunar.isLeapMonth) return false;
-        if (ev.day !== lunar.day || ev.month !== lunar.month) return false;
-        return ev.repeatYearly || !ev.year || ev.year === lunar.year;
-      });
+      return events.filter((ev) => matchesPersonalEventOnDay(ev, solar, lunar));
     },
     [events],
   );
@@ -125,6 +161,7 @@ export function useEvents() {
   return {
     events,
     addEvent,
+    updateEvent,
     removeEvent,
     exportEventsJson,
     importEventsJson,

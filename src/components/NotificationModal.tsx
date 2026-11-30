@@ -1,6 +1,7 @@
-import { Bell, BellOff, Clock, Sparkles, X } from 'lucide-react';
+import { Bell, BellOff, CalendarClock, Clock, Sparkles, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { PersonalEvent, SolarDate } from '../core/lunar';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 import {
   buildUpcomingReminders,
   syncLocalNotifications,
@@ -30,6 +31,8 @@ export function NotificationModal({
   onSelectDate,
   onClose,
 }: NotificationModalProps) {
+  useEscapeKey(onClose);
+
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -41,7 +44,9 @@ export function NotificationModal({
   const handleSave = async () => {
     setSaving(true);
     try {
-      const res = await syncLocalNotifications(events, settings);
+      const res = await syncLocalNotifications(events, settings, {
+        requestWebPermission: true,
+      });
       setStatusMsg(res.message);
     } finally {
       setSaving(false);
@@ -153,6 +158,29 @@ export function NotificationModal({
                     {t.label}
                   </option>
                 ))}
+              </select>
+            </div>
+
+            <div className="flex items-center justify-between pt-1">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-600 dark:text-stone-300">
+                <CalendarClock className="h-3.5 w-3.5 text-amber-600" />
+                Nhắc trước để chuẩn bị
+              </span>
+              <select
+                disabled={!settings.enabled}
+                value={settings.remindBeforeDays ?? 0}
+                onChange={(e) =>
+                  onChangeSettings({
+                    ...settings,
+                    remindBeforeDays: Number(e.target.value),
+                  })
+                }
+                className="rounded-xl border border-amber-200 bg-stone-50 px-2.5 py-1.5 text-xs font-semibold text-stone-900 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100"
+              >
+                <option value={0}>Chỉ đúng ngày</option>
+                <option value={1}>Trước 1 ngày</option>
+                <option value={2}>Trước 2 ngày</option>
+                <option value={3}>Trước 3 ngày</option>
               </select>
             </div>
           </div>

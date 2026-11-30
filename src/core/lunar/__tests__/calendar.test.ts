@@ -132,4 +132,29 @@ describe('Vietnamese Lunar Calendar Engine (UTC+7)', () => {
     expect(countdown.tetSolar).toEqual({ day: 6, month: 2, year: 2027 });
     expect(countdown.daysRemaining).toBeGreaterThan(0);
   });
+
+  it('includes Ngày Văn hóa Việt Nam (24/11) and Đêm Giao Thừa (29 or 30 tháng Chạp)', () => {
+    const cultureDay = getFullDayInfo(24, 11, 2026);
+    expect(
+      cultureDay.holidays.some(
+        (h) => h.name === 'Ngày Văn hóa Việt Nam' && h.isMajor && h.type === 'solar',
+      ),
+    ).toBe(true);
+
+    // 16/02/2026 Dương lịch là ngày cuối cùng của năm Ất Tỵ 2025 (29 tháng Chạp - tháng thiếu)
+    const eve2026 = getFullDayInfo(16, 2, 2026);
+    expect(eve2026.lunar).toMatchObject({ day: 29, month: 12, year: 2025 });
+    expect(
+      eve2026.holidays.some(
+        (h) => h.name.includes('Đêm Giao Thừa') && h.isMajor && h.type === 'lunar',
+      ),
+    ).toBe(true);
+
+    // 09/02/2024 Dương lịch là 30 tháng Chạp Quý Mão 2023 (tháng đủ 30 ngày)
+    const eve2024 = getFullDayInfo(9, 2, 2024);
+    expect(eve2024.lunar).toMatchObject({ day: 30, month: 12, year: 2023 });
+    expect(
+      eve2024.holidays.some((h) => h.name.includes('Đêm Giao Thừa') && h.isMajor),
+    ).toBe(true);
+  });
 });

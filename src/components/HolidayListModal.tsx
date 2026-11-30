@@ -2,11 +2,13 @@ import { Sparkles, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import {
   convertLunar2Solar,
+  getDaysInLunarMonth,
   jdFromDate,
   LUNAR_HOLIDAYS,
   SOLAR_HOLIDAYS,
   type SolarDate,
 } from '../core/lunar';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 interface HolidayListModalProps {
   year: number;
@@ -28,6 +30,8 @@ export function HolidayListModal({
   onClose,
   onSelectDate,
 }: HolidayListModalProps) {
+  useEscapeKey(onClose);
+
   const [filter, setFilter] = useState<'all' | 'lunar' | 'solar'>('all');
 
   const items = useMemo<YearHolidayItem[]>(() => {
@@ -58,6 +62,20 @@ export function HolidayListModal({
             jd: jdFromDate(solar.day, solar.month, solar.year),
           });
         }
+      }
+
+      // Đêm Giao Thừa (29 hoặc 30 tháng Chạp tùy năm)
+      const lastLunarDay = getDaysInLunarMonth(12, lunarY, false);
+      const eveSolar = convertLunar2Solar(lastLunarDay, 12, lunarY, false);
+      if (eveSolar && eveSolar.year === year) {
+        list.push({
+          name: 'Đêm Giao Thừa (Tất niên)',
+          type: 'lunar',
+          isMajor: true,
+          solar: eveSolar,
+          lunarLabel: `${lastLunarDay}/12 Âm lịch`,
+          jd: jdFromDate(eveSolar.day, eveSolar.month, eveSolar.year),
+        });
       }
     }
 
