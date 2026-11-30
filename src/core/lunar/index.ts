@@ -17,6 +17,7 @@ export * from './constants';
 export * from './calendar';
 export * from './astrology';
 export * from './holidays';
+export * from './goodDays';
 
 export function getWeekdayIndex(jd: number): number {
   // jdFromDate(1, 1, 2000) = 2451545 (Thứ Bảy = 6). (2451545 + 1) % 7 = 6.

@@ -2,12 +2,17 @@ import { useEffect, useMemo, useState } from 'react';
 import { DateConverterModal } from './components/DateConverterModal';
 import { DayDetailCard } from './components/DayDetailCard';
 import { EventModal } from './components/EventModal';
+import { EventsManagerModal } from './components/EventsManagerModal';
+import { GoodDayFinderModal } from './components/GoodDayFinderModal';
 import { Header } from './components/Header';
 import { HolidayListModal } from './components/HolidayListModal';
 import { MonthCalendar } from './components/MonthCalendar';
 import { MonthHighlightsCard } from './components/MonthHighlightsCard';
 import { NotificationModal } from './components/NotificationModal';
+import { PrayersModal } from './components/PrayersModal';
 import {
+  convertSolar2Lunar,
+  formatLunarMonthName,
   getFullDayInfo,
   getNextTetCountdown,
   type PersonalEvent,
@@ -42,6 +47,9 @@ export function App() {
   const [viewYear, setViewYear] = useState<number>(todaySolar.year);
 
   const [showConverter, setShowConverter] = useState(false);
+  const [showGoodDays, setShowGoodDays] = useState(false);
+  const [showPrayers, setShowPrayers] = useState(false);
+  const [showEventsManager, setShowEventsManager] = useState(false);
   const [showHolidays, setShowHolidays] = useState(false);
   const [showEventModal, setShowEventModal] = useState(false);
   const [editingEvent, setEditingEvent] = useState<PersonalEvent | null>(null);
@@ -61,6 +69,63 @@ export function App() {
     () => getTodaysDueReminders(events, notificationSettings, todaySolar),
     [events, notificationSettings, todaySolar],
   );
+
+  // Đồng bộ tooltip khay hệ thống (Windows/macOS Electron) & bắn thông báo Desktop khi đến giờ hẹn
+  useEffect(() => {
+    const todayLunar = convertSolar2Lunar(
+      todaySolar.day,
+      todaySolar.month,
+      todaySolar.year,
+    );
+    const solarLabel = `${String(todaySolar.day).padStart(2, '0')}/${String(todaySolar.month).padStart(2, '0')}/${todaySolar.year}`;
+    const lunarLabel = `${todayLunar.day} ${formatLunarMonthName(todayLunar.month, todayLunar.isLeapMonth)}`;
+    window.lichVietDesktop?.setTrayTooltip(
+      `Lịch Việt · ${solarLabel} (${lunarLabel})`,
+    );
+  }, [todaySolar]);
+
+  useEffect(() => {
+    if (!notificationSettings.enabled || todaysReminders.length === 0) return;
+
+    const now = new Date();
+    const currentMins = now.getHours() * 60 + now.getMinutes();
+    const targetMins = notificationSettings.hour * 60 + notificationSettings.minute;
+    if (currentMins < targetMins) return;
+
+    const dayKey = `lich-viet-desktop-notified-${todaySolar.year}-${todaySolar.month}-${todaySolar.day}`;
+    try {
+      if (localStorage.getItem(dayKey) === '1') return;
+    } catch {
+      // Ignore storage read error
+    }
+
+    const body = todaysReminders.join(' · ');
+    if (window.lichVietDesktop) {
+      window.lichVietDesktop.showNotification('Lịch Việt — Nhắc lịch hôm nay', body);
+      try {
+        localStorage.setItem(dayKey, '1');
+      } catch {
+        // Ignore storage write error
+      }
+    } else if (
+      typeof Notification !== 'undefined' &&
+      Notification.permission === 'granted'
+    ) {
+      new Notification('Lịch Việt — Nhắc lịch hôm nay', { body });
+      try {
+        localStorage.setItem(dayKey, '1');
+      } catch {
+        // Ignore storage write error
+      }
+    }
+  }, [
+    notificationSettings.enabled,
+    notificationSettings.hour,
+    notificationSettings.minute,
+    todaysReminders,
+    todaySolar,
+    currentHour,
+  ]);
 
   const selectedDayInfo = useMemo(
     () =>
@@ -109,9 +174,16 @@ export function App() {
         onToggleTheme={toggleTheme}
         onGoToday={handleGoToday}
         onOpenConverter={() => setShowConverter(true)}
+        onOpenGoodDays={() => setShowGoodDays(true)}
+        onOpenPrayers={() => setShowPrayers(true)}
+        onOpenEventsManager={() => setShowEventsManager(true)}
         onOpenHolidays={() => setShowHolidays(true)}
         onOpenNotifications={() => setShowNotifications(true)}
-        onOpenAddEvent={() => setShowEventModal(true)}
+        onOpenAddEvent={() => {
+          setEditingEvent(null);
+          setShowEventModal(true);
+        }}
+        eventsCount={events.length}
         notificationsEnabled={notificationSettings.enabled}
         tetCountdown={tetCountdown}
       />
@@ -184,6 +256,36 @@ export function App() {
           initialSolar={selectedSolar}
           onClose={() => setShowConverter(false)}
           onSelectDate={handleSelectDate}
+        />
+      )}
+
+      {showGoodDays && (
+        <GoodDayFinderModal
+          todaySolar={todaySolar}
+          viewMonth={viewMonth}
+          viewYear={viewYear}
+          onSelectDate={handleSelectDate}
+          onClose={() => setShowGoodDays(false)}
+        />
+      )}
+
+      {showPrayers && <PrayersModal onClose={() => setShowPrayers(false)} />}
+
+      {showEventsManager && (
+        <EventsManagerModal
+          events={events}
+          todaySolar={todaySolar}
+          onSelectDate={handleSelectDate}
+          onAddEvent={() => {
+            setEditingEvent(null);
+            setShowEventModal(true);
+          }}
+          onEditEvent={(ev) => {
+            setEditingEvent(ev);
+            setShowEventModal(true);
+          }}
+          onRemoveEvent={removeEvent}
+          onClose={() => setShowEventsManager(false)}
         />
       )}
 

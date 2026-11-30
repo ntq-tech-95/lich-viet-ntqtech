@@ -1,5 +1,11 @@
-// Preload script cho Electron desktop (Windows / macOS)
-// Giữ contextIsolation = true để đảm bảo an toàn và mở rộng IPC sau này nếu cần.
-window.addEventListener('DOMContentLoaded', () => {
-  // Sẵn sàng mở rộng cầu nối native (ví dụ: thông báo hệ thống, khay hệ thống)
+const { contextBridge, ipcRenderer } = require('electron');
+
+// Cầu nối an toàn giữa giao diện React và Electron Main Process (System Tray & Thông báo Desktop)
+contextBridge.exposeInMainWorld('lichVietDesktop', {
+  setTrayTooltip: (tooltip) => {
+    ipcRenderer.send('tray:set-tooltip', tooltip);
+  },
+  showNotification: (title, body) => {
+    ipcRenderer.send('desktop:notify', { title, body });
+  },
 });

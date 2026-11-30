@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   convertLunar2Solar,
   convertSolar2Lunar,
+  findGoodDays,
   getDayCanChi,
   getDaysInLunarMonth,
   getFullDayInfo,
@@ -156,5 +157,17 @@ describe('Vietnamese Lunar Calendar Engine (UTC+7)', () => {
     expect(
       eve2024.holidays.some((h) => h.name.includes('Đêm Giao Thừa') && h.isMajor),
     ).toBe(true);
+  });
+
+  it('finds auspicious good days while excluding Nguyệt Kỵ and Tam Nương', () => {
+    const goodDays = findGoodDays({ day: 1, month: 12, year: 2026 }, 31, 'khai-truong');
+    expect(goodDays.length).toBeGreaterThan(0);
+    for (const item of goodDays) {
+      expect(item.info.astrology.dayQuality).toBe('hoang-dao');
+      expect([5, 14, 23]).not.toContain(item.info.lunar.day);
+      expect([3, 7, 13, 18, 22, 27]).not.toContain(item.info.lunar.day);
+      expect(item.score).toBeGreaterThanOrEqual(3);
+      expect(item.score).toBeLessThanOrEqual(5);
+    }
   });
 });

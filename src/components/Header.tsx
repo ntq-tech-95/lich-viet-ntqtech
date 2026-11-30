@@ -1,6 +1,9 @@
 import {
   ArrowLeftRight,
   Bell,
+  BookOpen,
+  CalendarCheck2,
+  CalendarDays,
   Moon,
   Plus,
   Sparkles,
@@ -14,9 +17,13 @@ interface HeaderProps {
   onToggleTheme: () => void;
   onGoToday: () => void;
   onOpenConverter: () => void;
+  onOpenGoodDays: () => void;
+  onOpenPrayers: () => void;
+  onOpenEventsManager: () => void;
   onOpenHolidays: () => void;
   onOpenNotifications: () => void;
   onOpenAddEvent: () => void;
+  eventsCount: number;
   notificationsEnabled: boolean;
   tetCountdown: {
     daysRemaining: number;
@@ -30,9 +37,13 @@ export function Header({
   onToggleTheme,
   onGoToday,
   onOpenConverter,
+  onOpenGoodDays,
+  onOpenPrayers,
+  onOpenEventsManager,
   onOpenHolidays,
   onOpenNotifications,
   onOpenAddEvent,
+  eventsCount,
   notificationsEnabled,
   tetCountdown,
 }: HeaderProps) {
@@ -77,19 +88,56 @@ export function Header({
           <button
             type="button"
             onClick={onOpenConverter}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-white px-3 py-1.5 text-sm font-semibold text-stone-700 shadow-2xs transition hover:border-red-300 hover:bg-red-50/60 hover:text-red-800 active:scale-[0.98] dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:border-amber-700 dark:hover:bg-stone-800"
+            title="Đổi ngày Âm Dương"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-white px-2.5 py-1.5 text-sm font-semibold text-stone-700 shadow-2xs transition hover:border-red-300 hover:bg-red-50/60 hover:text-red-800 active:scale-[0.98] dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:border-amber-700 dark:hover:bg-stone-800"
           >
             <ArrowLeftRight className="h-4 w-4 text-red-600 dark:text-amber-400" />
-            <span>Đổi ngày</span>
+            <span className="hidden sm:inline">Đổi ngày</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenGoodDays}
+            title="Tra cứu Ngày Tốt (Hoàng Đạo)"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-white px-2.5 py-1.5 text-sm font-semibold text-stone-700 shadow-2xs transition hover:border-emerald-400 hover:bg-emerald-50/70 active:scale-[0.98] dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:border-emerald-700 dark:hover:bg-stone-800"
+          >
+            <CalendarCheck2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+            <span className="hidden lg:inline">Ngày tốt</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenPrayers}
+            title="Văn khấn cổ truyền Việt Nam"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-white px-2.5 py-1.5 text-sm font-semibold text-stone-700 shadow-2xs transition hover:border-amber-400 hover:bg-amber-50 active:scale-[0.98] dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:border-amber-700 dark:hover:bg-stone-800"
+          >
+            <BookOpen className="h-4 w-4 text-red-700 dark:text-amber-400" />
+            <span className="hidden lg:inline">Văn khấn</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenEventsManager}
+            title="Quản lý sự kiện & giỗ chạp"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-white px-2.5 py-1.5 text-sm font-semibold text-stone-700 shadow-2xs transition hover:border-amber-400 hover:bg-amber-50 active:scale-[0.98] dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:border-amber-700 dark:hover:bg-stone-800"
+          >
+            <CalendarDays className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+            <span className="hidden xl:inline">Sự kiện</span>
+            {eventsCount > 0 && (
+              <span className="rounded-full bg-red-100 px-1.5 py-0.2 text-[10px] font-bold text-red-700 dark:bg-red-900/60 dark:text-red-300">
+                {eventsCount}
+              </span>
+            )}
           </button>
 
           <button
             type="button"
             onClick={onOpenHolidays}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-white px-3 py-1.5 text-sm font-semibold text-stone-700 shadow-2xs transition hover:border-amber-400 hover:bg-amber-50 active:scale-[0.98] dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:border-amber-700 dark:hover:bg-stone-800"
+            title="Ngày lễ Việt Nam trong năm"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-white px-2.5 py-1.5 text-sm font-semibold text-stone-700 shadow-2xs transition hover:border-amber-400 hover:bg-amber-50 active:scale-[0.98] dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:border-amber-700 dark:hover:bg-stone-800"
           >
             <Sparkles className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-            <span className="hidden sm:inline">Ngày lễ</span>
+            <span className="hidden xl:inline">Ngày lễ</span>
           </button>
 
           <button
