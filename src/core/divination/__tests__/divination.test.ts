@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  calculateBaZiProfile,
   calculateLifePathNumber,
   calculateNumerologyProfile,
   castIChingHexagram,
@@ -82,5 +83,35 @@ describe('Multi-Tradition Divination Engines (Accuracy Verification)', () => {
     expect(res.totalScore).toBeLessThanOrEqual(10);
     expect(res.personA.canChi).toBe('Ất Hợi');
     expect(res.personB.canChi).toBe('Đinh Sửu');
+  });
+
+  it('computes BaZi Four Pillars, 8-element balance, and Bone Weight accurately', () => {
+    // 01/01/2000 giờ Tý (0): Ngày Mậu Ngọ, Giờ Nhâm Tý (Ngũ Thử Độn: Mậu/Quý -> Nhâm Tý)
+    const bazi = calculateBaZiProfile(1, 1, 2000, 0);
+    expect(bazi.pillars.day.canChi.label).toBe('Mậu Ngọ');
+    expect(bazi.pillars.hour.canChi.label).toBe('Nhâm Tý');
+    expect(bazi.pillars.year.canChi.label).toBe('Kỷ Mão'); // Trước Lập Xuân 2000 -> năm Kỷ Mão 1999
+
+    const totalElements = Object.values(bazi.elementCounts).reduce((a, b) => a + b, 0);
+    expect(totalElements).toBe(8);
+    expect(bazi.boneWeight.totalChi).toBeGreaterThanOrEqual(21);
+    expect(bazi.boneWeight.totalChi).toBeLessThanOrEqual(72);
+  });
+
+  it('computes 4 Life Pinnacles, nuclear I Ching hexagram, and 5-card Tarot spread', () => {
+    const profile = calculateNumerologyProfile(24, 11, 1995, 'Nguyễn Văn An', 2026);
+    expect(profile.pinnacles).toHaveLength(4);
+    expect(profile.pinnacles.filter((p) => p.isCurrent)).toHaveLength(1);
+    expect(profile.maturity).not.toBeNull();
+    expect(profile.attitude.number).toBe(8); // 24+11 = 35 -> 8
+
+    // Địa Thiên Thái (11): Hạ Càn (7,7,7), Thượng Khôn (8,8,8) -> Quẻ Hỗ (2-3-4 = 1,1,0 = Đoài 3; 3-4-5 = 1,0,0 = Chấn 1) -> Lôi Trạch Quy Muội (54)
+    const tai = resolveIChingFromLines([7, 7, 7, 8, 8, 8]);
+    expect(tai.nuclear.number).toBe(54);
+    expect(tai.nuclear.name).toBe('Lôi Trạch Quy Muội');
+
+    const crossSpread = drawTarotSpread('five-cross');
+    expect(crossSpread).toHaveLength(5);
+    expect(new Set(crossSpread.map((c) => c.card.id)).size).toBe(5);
   });
 });

@@ -14,6 +14,11 @@ export interface DrawnTarotCard {
   card: TarotCard;
   isReversed: boolean;
   positionLabel: string;
+  aspects: {
+    love: string;
+    career: string;
+    advice: string;
+  };
 }
 
 export const MAJOR_ARCANA: TarotCard[] = [
@@ -270,11 +275,26 @@ function secureRandomInt(maxExclusive: number): number {
   return Math.floor(Math.random() * maxExclusive);
 }
 
+function buildTarotAspects(card: TarotCard, isReversed: boolean): DrawnTarotCard['aspects'] {
+  if (!isReversed) {
+    return {
+      love: `Năng lượng "${card.uprightKeywords[0]}" đang dẫn dắt chuyện tình cảm — chân thành và cởi mở sẽ giúp gắn kết sâu sắc hơn.`,
+      career: `Thuận lợi phát huy tinh thần "${card.uprightKeywords.slice(0, 2).join(' & ')}" trong công việc, tài chính có tín hiệu tích cực.`,
+      advice: `Hãy chủ động nắm bắt thông điệp của lá ${card.vietnameseName} (Xuôi): tập trung vào mục tiêu cốt lõi và hành động dứt khoát.`,
+    };
+  }
+  return {
+    love: `Xuất hiện dấu hiệu "${card.reversedKeywords[0]}" trong mối quan hệ — nên lắng nghe chậm lại và tháo gỡ hiểu lầm nhẹ nhàng.`,
+    career: `Cần rà soát kỹ kế hoạch, tránh để trạng thái "${card.reversedKeywords.slice(0, 2).join(' / ')}" làm chậm tiến độ.`,
+    advice: `Thông điệp lá ${card.vietnameseName} (Ngược): quay về củng cố nội lực, điều chỉnh nhịp độ trước khi ra quyết định lớn.`,
+  };
+}
+
 /**
- * Xáo bài Fisher-Yates chuẩn mật mã và rút `count` lá không trùng lặp (có xét Xuôi / Ngược).
+ * Xáo bài Fisher-Yates chuẩn mật mã và rút các lá không trùng lặp (có xét Xuôi / Ngược).
  */
 export function drawTarotSpread(
-  mode: 'single' | 'three-time' | 'three-life',
+  mode: 'single' | 'three-time' | 'three-life' | 'five-cross',
 ): DrawnTarotCard[] {
   const deck = [...MAJOR_ARCANA];
   for (let i = deck.length - 1; i > 0; i--) {
@@ -284,14 +304,21 @@ export function drawTarotSpread(
 
   const labels =
     mode === 'single'
-      ? ['Thông điệp dành cho bạn']
+      ? ['Thông điệp cốt lõi']
       : mode === 'three-time'
         ? ['Quá khứ', 'Hiện tại', 'Tương lai']
-        : ['Tình cảm / Quan hệ', 'Công việc / Tài chính', 'Lời khuyên cốt lõi'];
+        : mode === 'three-life'
+          ? ['Tình cảm / Quan hệ', 'Công việc / Tài chính', 'Lời khuyên cốt lõi']
+          : ['Hiện tại', 'Thử thách', 'Gốc rễ vấn đề', 'Tiềm năng / Quý nhân', 'Kết quả dự báo'];
 
-  return labels.map((positionLabel, idx) => ({
-    card: deck[idx],
-    isReversed: secureRandomInt(100) < 35, // ~35% tỷ lệ ngược như trải bài thực tế
-    positionLabel,
-  }));
+  return labels.map((positionLabel, idx) => {
+    const card = deck[idx];
+    const isReversed = secureRandomInt(100) < 35;
+    return {
+      card,
+      isReversed,
+      positionLabel,
+      aspects: buildTarotAspects(card, isReversed),
+    };
+  });
 }

@@ -3,7 +3,9 @@ import {
   Coins,
   Hash,
   HeartHandshake,
+  Layers,
   RefreshCw,
+  Scale,
   ShieldAlert,
   Sparkles,
   Stars,
@@ -11,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import {
+  calculateBaZiProfile,
   calculateNumerologyProfile,
   castIChingHexagram,
   drawTarotSpread,
@@ -19,7 +22,13 @@ import {
   type DrawnTarotCard,
   type IChingCastResult,
 } from '../core/divination';
-import { getDaysInSolarMonth, type Gender } from '../core/lunar';
+import {
+  CHI,
+  getDaysInSolarMonth,
+  HOUR_RANGES,
+  type Gender,
+  type NguHanh,
+} from '../core/lunar';
 import { useEscapeKey } from '../hooks/useEscapeKey';
 import { loadSavedUserProfile } from './HoroscopeModal';
 
@@ -28,9 +37,16 @@ interface DivinationModalProps {
   onClose: () => void;
 }
 
-type DivinationTab = 'numerology' | 'tarot' | 'iching' | 'zodiac' | 'compatibility';
+type DivinationTab =
+  | 'bazi'
+  | 'numerology'
+  | 'tarot'
+  | 'iching'
+  | 'zodiac'
+  | 'compatibility';
 
 const TABS: { id: DivinationTab; label: string; icon: typeof Sparkles }[] = [
+  { id: 'bazi', label: 'Tứ Trụ & Cân Xương', icon: Layers },
   { id: 'numerology', label: 'Thần Số Học', icon: Hash },
   { id: 'tarot', label: 'Bài Tarot', icon: Sparkles },
   { id: 'iching', label: 'Kinh Dịch', icon: Coins },
@@ -52,20 +68,34 @@ const ICHING_RATING_LABEL: Record<string, string> = {
   hung: 'Cần Cẩn Trọng',
 };
 
+const ELEMENT_COLORS: Record<NguHanh, string> = {
+  Kim: 'bg-slate-400 text-slate-900',
+  Mộc: 'bg-emerald-500 text-white',
+  Thủy: 'bg-sky-500 text-white',
+  Hỏa: 'bg-rose-500 text-white',
+  Thổ: 'bg-amber-500 text-white',
+};
+
 export function DivinationModal({ currentYear, onClose }: DivinationModalProps) {
   useEscapeKey(onClose);
 
   const savedProfile = useMemo(() => loadSavedUserProfile(), []);
-  const [tab, setTab] = useState<DivinationTab>('numerology');
+  const [tab, setTab] = useState<DivinationTab>('bazi');
 
-  // State Thần Số Học & Cung Hoàng Đạo (Dương lịch)
+  // State Ngày/Tháng/Năm/Giờ sinh Dương lịch (dùng chung cho Tứ Trụ, Thần Số Học, Hoàng Đạo)
   const [birthDay, setBirthDay] = useState<number>(24);
   const [birthMonth, setBirthMonth] = useState<number>(11);
   const [birthYear, setBirthYear] = useState<number>(savedProfile.birthYear);
+  const [birthHourChi, setBirthHourChi] = useState<number>(4); // Giờ Thìn (07:00 - 09:00)
   const [fullName, setFullName] = useState<string>('');
 
   const maxBirthDays = getDaysInSolarMonth(birthMonth, birthYear);
   const safeBirthDay = Math.min(birthDay, maxBirthDays);
+
+  const bazi = useMemo(
+    () => calculateBaZiProfile(safeBirthDay, birthMonth, birthYear, birthHourChi),
+    [safeBirthDay, birthMonth, birthYear, birthHourChi],
+  );
 
   const numerology = useMemo(
     () =>
@@ -85,9 +115,9 @@ export function DivinationModal({ currentYear, onClose }: DivinationModalProps) 
   );
 
   // State Tarot
-  const [tarotMode, setTarotMode] = useState<'single' | 'three-time' | 'three-life'>(
-    'three-time',
-  );
+  const [tarotMode, setTarotMode] = useState<
+    'single' | 'three-time' | 'three-life' | 'five-cross'
+  >('three-time');
   const [tarotCards, setTarotCards] = useState<DrawnTarotCard[] | null>(null);
 
   // State Kinh Dịch
@@ -111,12 +141,12 @@ export function DivinationModal({ currentYear, onClose }: DivinationModalProps) 
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Góc Huyền Học Đa Luồng"
+      aria-label="Góc Huyền Học Đa Luồng Chuyên Sâu"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 sm:p-4 backdrop-blur-xs"
       onClick={onClose}
     >
       <div
-        className="flex max-h-[92vh] w-full max-w-3xl flex-col rounded-3xl border border-amber-200 bg-white p-4 shadow-xl sm:p-5 dark:border-stone-800 dark:bg-stone-900"
+        className="flex max-h-[92vh] w-full max-w-4xl flex-col rounded-3xl border border-amber-200 bg-white p-4 shadow-xl sm:p-5 dark:border-stone-800 dark:bg-stone-900"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -125,10 +155,10 @@ export function DivinationModal({ currentYear, onClose }: DivinationModalProps) 
             <Stars className="h-5 w-5 text-red-700 dark:text-amber-400" />
             <div>
               <h2 className="text-lg font-bold text-stone-900 dark:text-stone-100">
-                Góc Huyền Học Đa Luồng
+                Góc Huyền Học Chuyên Sâu (Đông – Tây Phương)
               </h2>
               <p className="text-[11px] text-stone-500 dark:text-stone-400">
-                Thần Số Học Pitago · Tarot · 64 Quẻ Kinh Dịch · Cung Hoàng Đạo · Xem Hợp Tuổi
+                Tứ Trụ Bát Tự · Cân Xương · Thần Số Học Pitago · Tarot · 64 Quẻ Kinh Dịch · Hoàng Đạo · Hợp Tuổi
               </p>
             </div>
           </div>
@@ -142,7 +172,7 @@ export function DivinationModal({ currentYear, onClose }: DivinationModalProps) 
           </button>
         </div>
 
-        {/* Thanh 5 Tab */}
+        {/* Thanh 6 Tab */}
         <div className="mt-3 flex flex-wrap gap-1.5 border-b border-amber-200/70 pb-3 dark:border-stone-800">
           {TABS.map((item) => {
             const Icon = item.icon;
@@ -167,7 +197,177 @@ export function DivinationModal({ currentYear, onClose }: DivinationModalProps) 
 
         {/* Nội dung chính */}
         <div className="mt-3 flex-1 space-y-4 overflow-y-auto pr-1">
-          {/* 1. THẦN SỐ HỌC PITAGO */}
+          {/* 1. TỨ TRỤ BÁT TỰ & CÂN XƯƠNG TÍNH SỐ */}
+          {tab === 'bazi' && (
+            <>
+              <div className="grid grid-cols-2 gap-2.5 rounded-2xl border border-amber-200/80 bg-amber-50/50 p-3 sm:grid-cols-4 dark:border-stone-800 dark:bg-stone-800/40">
+                <label className="text-xs font-semibold text-stone-600 dark:text-stone-300">
+                  Ngày sinh (DL)
+                  <select
+                    value={safeBirthDay}
+                    onChange={(e) => setBirthDay(Number(e.target.value))}
+                    className="mt-1 w-full rounded-xl border border-amber-200 bg-white px-2.5 py-1.5 text-sm font-bold text-stone-900 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
+                  >
+                    {Array.from({ length: maxBirthDays }, (_, i) => i + 1).map((d) => (
+                      <option key={d} value={d}>
+                        Ngày {d}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="text-xs font-semibold text-stone-600 dark:text-stone-300">
+                  Tháng sinh (DL)
+                  <select
+                    value={birthMonth}
+                    onChange={(e) => setBirthMonth(Number(e.target.value))}
+                    className="mt-1 w-full rounded-xl border border-amber-200 bg-white px-2.5 py-1.5 text-sm font-bold text-stone-900 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
+                  >
+                    {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
+                      <option key={m} value={m}>
+                        Tháng {m}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="text-xs font-semibold text-stone-600 dark:text-stone-300">
+                  Năm sinh (DL)
+                  <select
+                    value={birthYear}
+                    onChange={(e) => setBirthYear(Number(e.target.value))}
+                    className="mt-1 w-full rounded-xl border border-amber-200 bg-white px-2.5 py-1.5 text-sm font-bold text-stone-900 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
+                  >
+                    {Array.from({ length: 111 }, (_, i) => 2030 - i).map((y) => (
+                      <option key={y} value={y}>
+                        {y}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="text-xs font-semibold text-stone-600 dark:text-stone-300">
+                  Giờ sinh (Địa Chi)
+                  <select
+                    value={birthHourChi}
+                    onChange={(e) => setBirthHourChi(Number(e.target.value))}
+                    className="mt-1 w-full rounded-xl border border-amber-200 bg-white px-2.5 py-1.5 text-sm font-bold text-stone-900 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
+                  >
+                    {CHI.map((chi, idx) => (
+                      <option key={chi} value={idx}>
+                        Giờ {chi} ({HOUR_RANGES[idx]})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              {/* 4 Trụ Bát Tự */}
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                {Object.values(bazi.pillars).map((p) => (
+                  <div
+                    key={p.label}
+                    className="rounded-2xl border border-amber-200 bg-gradient-to-b from-amber-50/70 to-white p-3 text-center shadow-2xs dark:border-stone-800 dark:from-stone-900 dark:to-stone-950"
+                  >
+                    <div className="text-[11px] font-bold text-stone-500 dark:text-stone-400">
+                      {p.label}
+                    </div>
+                    <div className="mt-1.5 text-lg font-extrabold text-red-800 dark:text-amber-200">
+                      {p.canChi.label}
+                    </div>
+                    <div className="mt-1.5 flex justify-center gap-1 text-[10px] font-bold">
+                      <span className={`rounded px-1.5 py-0.5 ${ELEMENT_COLORS[p.canElement]}`}>
+                        Can: {p.canElement}
+                      </span>
+                      <span className={`rounded px-1.5 py-0.5 ${ELEMENT_COLORS[p.chiElement]}`}>
+                        Chi: {p.chiElement}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Luận giải Nhật Chủ + Cân bằng Ngũ Hành */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+                <div className="rounded-2xl border border-red-200 bg-red-50/60 p-4 sm:col-span-7 dark:border-red-900/50 dark:bg-red-950/30">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-red-700 dark:text-amber-300">
+                    Luận giải Nhật Chủ (Bản chất cốt lõi) · {bazi.dayMaster.yinYang}{' '}
+                    {bazi.dayMaster.element}
+                  </div>
+                  <div className="mt-1 text-base font-extrabold text-stone-900 dark:text-stone-100">
+                    {bazi.dayMaster.title}
+                  </div>
+                  <p className="mt-2 text-xs leading-relaxed text-stone-700 dark:text-stone-200">
+                    <strong>Tính cách:</strong> {bazi.dayMaster.personality}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-stone-700 dark:text-stone-200">
+                    <strong>Sự nghiệp:</strong> {bazi.dayMaster.career}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-stone-700 dark:text-stone-200">
+                    <strong>Tình duyên:</strong> {bazi.dayMaster.love}
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-amber-200 bg-white p-4 sm:col-span-5 dark:border-stone-800 dark:bg-stone-900/70">
+                  <div className="text-xs font-bold text-stone-800 dark:text-stone-200">
+                    Cân bằng Ngũ Hành Tứ Trụ (8 chữ)
+                  </div>
+                  <div className="mt-2.5 space-y-2">
+                    {(['Kim', 'Mộc', 'Thủy', 'Hỏa', 'Thổ'] as NguHanh[]).map((el) => {
+                      const count = bazi.elementCounts[el];
+                      return (
+                        <div key={el} className="flex items-center gap-2 text-xs">
+                          <span className="w-10 font-bold text-stone-700 dark:text-stone-300">
+                            {el}
+                          </span>
+                          <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-stone-100 dark:bg-stone-800">
+                            <div
+                              style={{ width: `${Math.min(100, (count / 5) * 100)}%` }}
+                              className={`h-full rounded-full ${ELEMENT_COLORS[el]}`}
+                            />
+                          </div>
+                          <span className="w-6 text-right font-bold text-stone-600 dark:text-stone-300">
+                            {count}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <p className="mt-3 rounded-xl bg-amber-50/80 p-2.5 text-[11px] leading-relaxed text-stone-700 dark:bg-stone-800/70 dark:text-stone-300">
+                    <strong>Gợi ý Dụng Thần:</strong> {bazi.dungThanAdvice}
+                  </p>
+                </div>
+              </div>
+
+              {/* Cân Xương Tính Số Viên Thiên Cương */}
+              <div className="rounded-2xl border border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50/70 p-4 dark:border-amber-900/60 dark:from-amber-950/30 dark:to-stone-900">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Scale className="h-5 w-5 text-red-700 dark:text-amber-400" />
+                    <div>
+                      <div className="text-xs font-bold uppercase tracking-wider text-red-700 dark:text-amber-300">
+                        Cân Xương Tính Số (Viên Thiên Cương)
+                      </div>
+                      <div className="text-xs text-stone-600 dark:text-stone-400">
+                        Năm ({(bazi.boneWeight.breakdown.year / 10).toFixed(1)}) + Tháng (
+                        {(bazi.boneWeight.breakdown.month / 10).toFixed(1)}) + Ngày (
+                        {(bazi.boneWeight.breakdown.day / 10).toFixed(1)}) + Giờ (
+                        {(bazi.boneWeight.breakdown.hour / 10).toFixed(1)})
+                      </div>
+                    </div>
+                  </div>
+                  <span className="font-display rounded-2xl bg-red-700 px-4 py-1.5 text-lg font-black text-white shadow-xs">
+                    {bazi.boneWeight.formatted}
+                  </span>
+                </div>
+                <p className="mt-2.5 text-xs font-bold italic text-red-900 dark:text-amber-200">
+                  “{bazi.boneWeight.verse}”
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-stone-700 dark:text-stone-300">
+                  {bazi.boneWeight.meaning}
+                </p>
+              </div>
+            </>
+          )}
+
+          {/* 2. THẦN SỐ HỌC PITAGO CHUYÊN SÂU */}
           {tab === 'numerology' && (
             <>
               <div className="grid grid-cols-1 gap-2.5 rounded-2xl border border-amber-200/80 bg-amber-50/50 p-3 sm:grid-cols-12 dark:border-stone-800 dark:bg-stone-800/40">
@@ -214,7 +414,7 @@ export function DivinationModal({ currentYear, onClose }: DivinationModalProps) 
                   </select>
                 </label>
                 <label className="text-xs font-semibold text-stone-600 sm:col-span-5 dark:text-stone-300">
-                  Họ và tên (tùy chọn — tính Sứ mệnh, Linh hồn)
+                  Họ và tên (tính Sứ mệnh, Linh hồn, Nhân cách, Trưởng thành)
                   <input
                     type="text"
                     value={fullName}
@@ -225,7 +425,7 @@ export function DivinationModal({ currentYear, onClose }: DivinationModalProps) 
                 </label>
               </div>
 
-              {/* Số Chủ Đạo & Năm Cá Nhân */}
+              {/* Số Chủ Đạo & Năm Cá Nhân + Biểu đồ 3x3 */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
                 <div className="rounded-2xl border border-red-200 bg-gradient-to-br from-red-50 to-amber-50 p-4 sm:col-span-7 dark:border-red-900/50 dark:from-red-950/40 dark:to-amber-950/30">
                   <div className="flex items-center gap-3">
@@ -257,12 +457,36 @@ export function DivinationModal({ currentYear, onClose }: DivinationModalProps) 
                   <p className="mt-1 text-xs leading-relaxed text-stone-600 dark:text-stone-300">
                     <strong>Thử thách:</strong> {numerology.lifePath.challenges}
                   </p>
+                  {numerology.lifePath.careers && (
+                    <p className="mt-1 text-xs leading-relaxed text-stone-700 dark:text-stone-200">
+                      <strong>Nghề nghiệp hợp:</strong> {numerology.lifePath.careers}
+                    </p>
+                  )}
                   <p className="mt-1 text-xs leading-relaxed text-emerald-800 dark:text-emerald-300">
                     <strong>Lời khuyên:</strong> {numerology.lifePath.advice}
                   </p>
+
+                  {/* Chỉ số bổ trợ nhanh: Thái Độ & Ngày Sinh */}
+                  <div className="mt-3 grid grid-cols-2 gap-2 border-t border-red-200/60 pt-2.5 text-[11px] dark:border-red-900/40">
+                    <div className="rounded-xl bg-white/80 p-2 dark:bg-stone-900/70">
+                      <span className="font-bold text-red-700 dark:text-amber-300">
+                        Số Thái Độ: {numerology.attitude.number}
+                      </span>
+                      <div className="text-stone-600 dark:text-stone-300">
+                        {numerology.attitude.title}
+                      </div>
+                    </div>
+                    <div className="rounded-xl bg-white/80 p-2 dark:bg-stone-900/70">
+                      <span className="font-bold text-red-700 dark:text-amber-300">
+                        Số Ngày Sinh: {numerology.birthday.number}
+                      </span>
+                      <div className="text-stone-600 dark:text-stone-300">
+                        {numerology.birthday.title}
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
-                {/* Năm Cá Nhân + Biểu đồ 3x3 */}
                 <div className="space-y-3 sm:col-span-5">
                   <div className="rounded-2xl border border-amber-200/80 bg-white p-3.5 dark:border-stone-800 dark:bg-stone-900/70">
                     <div className="flex items-center justify-between">
@@ -281,7 +505,7 @@ export function DivinationModal({ currentYear, onClose }: DivinationModalProps) 
                     </p>
                   </div>
 
-                  {/* Biểu đồ Ngày sinh 3x3 Pitago (3-6-9 trên, 2-5-8 giữa, 1-4-7 dưới) */}
+                  {/* Biểu đồ Ngày sinh 3x3 + Mũi tên sức mạnh & Mũi tên trống */}
                   <div className="rounded-2xl border border-amber-200/80 bg-white p-3.5 dark:border-stone-800 dark:bg-stone-900/70">
                     <div className="text-xs font-bold text-stone-700 dark:text-stone-300">
                       Biểu đồ Ngày Sinh (Pitago)
@@ -310,7 +534,19 @@ export function DivinationModal({ currentYear, onClose }: DivinationModalProps) 
                             key={a.id}
                             className="text-[11px] text-emerald-800 dark:text-emerald-300"
                           >
-                            <strong>{a.name} ({a.numbers.join('-')}):</strong> {a.meaning}
+                            <strong>✓ {a.name} ({a.numbers.join('-')}):</strong> {a.meaning}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {numerology.emptyArrows.length > 0 && (
+                      <div className="mt-1.5 space-y-1 border-t border-stone-100 pt-1.5 dark:border-stone-800">
+                        {numerology.emptyArrows.map((a) => (
+                          <div
+                            key={a.id}
+                            className="text-[11px] text-amber-800 dark:text-amber-300"
+                          >
+                            <strong>△ {a.name}:</strong> {a.meaning}
                           </div>
                         ))}
                       </div>
@@ -319,13 +555,48 @@ export function DivinationModal({ currentYear, onClose }: DivinationModalProps) 
                 </div>
               </div>
 
+              {/* 4 Đỉnh Cao Cuộc Đời (Kim Tự Tháp Pitago) */}
+              <div className="rounded-2xl border border-amber-200/80 bg-white p-3.5 dark:border-stone-800 dark:bg-stone-900/70">
+                <div className="text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300">
+                  4 Đỉnh Cao Cuộc Đời (Kim Tự Tháp Pitago) & Thử Thách
+                </div>
+                <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                  {numerology.pinnacles.map((p) => (
+                    <div
+                      key={p.index}
+                      className={`rounded-xl border p-2.5 text-xs ${
+                        p.isCurrent
+                          ? 'border-red-500 bg-red-50/70 ring-1 ring-red-400/40 dark:border-amber-500 dark:bg-amber-950/30'
+                          : 'border-stone-200 bg-stone-50/60 dark:border-stone-800 dark:bg-stone-800/40'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold text-stone-800 dark:text-stone-200">
+                          Đỉnh {p.index} {p.isCurrent ? '(Hiện tại)' : ''}
+                        </span>
+                        <span className="rounded-md bg-red-700 px-1.5 py-0.5 text-[11px] font-black text-white">
+                          {p.number}
+                        </span>
+                      </div>
+                      <div className="mt-0.5 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
+                        {p.ageRange} · Thử thách: {p.challengeNumber}
+                      </div>
+                      <p className="mt-1 text-[11px] leading-relaxed text-stone-600 dark:text-stone-400">
+                        {p.theme}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
               {/* Chỉ số từ Họ Tên */}
               {numerology.expression && (
-                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
                   {[
-                    { label: 'Số Sứ Mệnh (Họ tên)', data: numerology.expression },
-                    { label: 'Số Linh Hồn (Nguyên âm)', data: numerology.soulUrge },
-                    { label: 'Số Nhân Cách (Phụ âm)', data: numerology.personality },
+                    { label: 'Số Sứ Mệnh', data: numerology.expression },
+                    { label: 'Số Linh Hồn', data: numerology.soulUrge },
+                    { label: 'Số Nhân Cách', data: numerology.personality },
+                    { label: 'Số Trưởng Thành', data: numerology.maturity },
                   ].map(
                     (block) =>
                       block.data && (
@@ -353,16 +624,17 @@ export function DivinationModal({ currentYear, onClose }: DivinationModalProps) 
             </>
           )}
 
-          {/* 2. BÀI TAROT (22 LÁ ẨN CHÍNH) */}
+          {/* 3. BÀI TAROT (22 LÁ ẨN CHÍNH — 4 KHÍA CẠNH) */}
           {tab === 'tarot' && (
             <div className="space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-200/80 bg-amber-50/50 p-3 dark:border-stone-800 dark:bg-stone-800/40">
                 <div className="flex flex-wrap gap-1.5">
                   {(
                     [
-                      { id: 'single', label: 'Rút 1 lá (Thông điệp)' },
+                      { id: 'single', label: '1 lá (Nhanh)' },
                       { id: 'three-time', label: '3 lá (Quá khứ · Hiện tại · Tương lai)' },
-                      { id: 'three-life', label: '3 lá (Tình cảm · Công việc · Lời khuyên)' },
+                      { id: 'three-life', label: '3 lá (Tình · Việc · Khuyên)' },
+                      { id: 'five-cross', label: '5 lá (Chữ Thập Nhỏ)' },
                     ] as const
                   ).map((m) => (
                     <button
@@ -393,16 +665,20 @@ export function DivinationModal({ currentYear, onClose }: DivinationModalProps) 
                 <div className="rounded-2xl border border-dashed border-amber-300 bg-amber-50/30 p-8 text-center dark:border-stone-700 dark:bg-stone-800/30">
                   <div className="text-3xl">🔮</div>
                   <p className="mt-2 text-sm font-bold text-stone-800 dark:text-stone-200">
-                    Bộ bài Tarot 22 Lá Ẩn Chính (Rider-Waite-Smith)
+                    Tarot 22 Lá Ẩn Chính (Rider-Waite-Smith) — Luận 4 Khía Cạnh
                   </p>
                   <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
-                    Hãy hít thở sâu, nghĩ về câu hỏi trong lòng rồi nhấn <strong>Rút bài</strong> để nhận thông điệp chuẩn Xuôi / Ngược.
+                    Hít thở sâu, nghĩ về điều bạn quan tâm rồi nhấn <strong>Rút bài</strong> để nhận luận giải chi tiết Xuôi / Ngược.
                   </p>
                 </div>
               ) : (
                 <div
                   className={`grid grid-cols-1 gap-3 ${
-                    tarotCards.length > 1 ? 'sm:grid-cols-3' : 'max-w-md mx-auto'
+                    tarotCards.length === 1
+                      ? 'max-w-lg mx-auto'
+                      : tarotCards.length === 3
+                        ? 'sm:grid-cols-3'
+                        : 'sm:grid-cols-2 lg:grid-cols-3'
                   }`}
                 >
                   {tarotCards.map((item) => {
@@ -429,16 +705,16 @@ export function DivinationModal({ currentYear, onClose }: DivinationModalProps) 
                             {item.isReversed ? 'Lá Ngược' : 'Lá Xuôi'}
                           </span>
                         </div>
-                        <div className="my-3 flex flex-col items-center">
+                        <div className="my-2.5 flex flex-col items-center">
                           <div
-                            className={`flex h-16 w-16 items-center justify-center rounded-2xl border border-amber-200 bg-white text-3xl shadow-xs dark:border-stone-700 dark:bg-stone-800 ${
+                            className={`flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-200 bg-white text-3xl shadow-xs dark:border-stone-700 dark:bg-stone-800 ${
                               item.isReversed ? 'rotate-180' : ''
                             }`}
                           >
                             {item.card.symbol}
                           </div>
-                          <div className="mt-2 text-center">
-                            <div className="text-xs font-bold text-stone-500 dark:text-stone-400">
+                          <div className="mt-1.5 text-center">
+                            <div className="text-[11px] font-bold text-stone-500 dark:text-stone-400">
                               {item.card.numeral} · {item.card.name}
                             </div>
                             <div className="text-sm font-extrabold text-stone-900 dark:text-stone-100">
@@ -456,9 +732,23 @@ export function DivinationModal({ currentYear, onClose }: DivinationModalProps) 
                             </span>
                           ))}
                         </div>
-                        <p className="mt-2.5 text-xs leading-relaxed text-stone-700 dark:text-stone-300">
-                          {meaning}
+                        <p className="mt-2 text-xs leading-relaxed text-stone-800 dark:text-stone-200">
+                          <strong>Tổng quan:</strong> {meaning}
                         </p>
+                        <div className="mt-2 space-y-1 border-t border-amber-200/60 pt-2 text-[11px] leading-relaxed text-stone-600 dark:border-stone-800 dark:text-stone-400">
+                          <div>
+                            <strong className="text-rose-700 dark:text-rose-300">Tình cảm:</strong>{' '}
+                            {item.aspects.love}
+                          </div>
+                          <div>
+                            <strong className="text-amber-800 dark:text-amber-300">Công việc:</strong>{' '}
+                            {item.aspects.career}
+                          </div>
+                          <div>
+                            <strong className="text-emerald-700 dark:text-emerald-300">Lời khuyên:</strong>{' '}
+                            {item.aspects.advice}
+                          </div>
+                        </div>
                       </div>
                     );
                   })}
@@ -467,7 +757,7 @@ export function DivinationModal({ currentYear, onClose }: DivinationModalProps) 
             </div>
           )}
 
-          {/* 3. KINH DỊCH — 64 QUẺ CHU DỊCH */}
+          {/* 4. KINH DỊCH — 64 QUẺ CHU DỊCH (QUẺ CHỦ · QUẺ HỖ · QUẺ BIẾN) */}
           {tab === 'iching' && (
             <div className="space-y-3.5">
               <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-amber-200/80 bg-amber-50/50 p-3 dark:border-stone-800 dark:bg-stone-800/40">
@@ -475,7 +765,7 @@ export function DivinationModal({ currentYear, onClose }: DivinationModalProps) 
                   type="text"
                   value={ichingQuestion}
                   onChange={(e) => setIchingQuestion(e.target.value)}
-                  placeholder="Nhập việc bạn muốn hỏi quẻ (ví dụ: Công việc sắp tới, Đầu tư, Đi xa...)"
+                  placeholder="Nhập việc bạn muốn hỏi quẻ (ví dụ: Công việc sắp tới, Đầu tư, Hôn nhân, Đi xa...)"
                   className="min-w-[220px] flex-1 rounded-xl border border-amber-200 bg-white px-3 py-2 text-xs text-stone-900 outline-none focus:border-red-500 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
                 />
                 <button
@@ -492,126 +782,158 @@ export function DivinationModal({ currentYear, onClose }: DivinationModalProps) 
                 <div className="rounded-2xl border border-dashed border-amber-300 bg-amber-50/30 p-8 text-center dark:border-stone-700 dark:bg-stone-800/30">
                   <div className="text-3xl">☯️</div>
                   <p className="mt-2 text-sm font-bold text-stone-800 dark:text-stone-200">
-                    Kinh Dịch Lục Hào — 64 Quẻ Chu Dịch
+                    Kinh Dịch Lục Hào — 64 Quẻ Chu Dịch (Chủ · Hỗ · Biến)
                   </p>
                   <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
-                    Mô phỏng chuẩn phép gieo 3 đồng tiền × 6 lần (từ Hào 1 lên Hào 6), tự động xác định Quẻ Chủ, Hào Động và Quẻ Biến.
+                    Mô phỏng chuẩn phép gieo 3 đồng tiền × 6 hào, tự động lập Quẻ Chủ, Quẻ Hỗ (nội tại) và Quẻ Biến (kết cục).
                   </p>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
-                  {/* Vẽ 6 hào từ trên xuống dưới (Hào 6 -> Hào 1) */}
-                  <div className="flex flex-col items-center justify-center rounded-2xl border border-amber-200 bg-amber-50/40 p-4 sm:col-span-4 dark:border-stone-800 dark:bg-stone-800/40">
-                    <div className="text-xs font-bold uppercase tracking-wider text-stone-600 dark:text-stone-300">
-                      Tượng Quẻ #{ichingResult.primary.number}
+                <div className="space-y-3">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+                    {/* Vẽ 6 hào */}
+                    <div className="flex flex-col items-center justify-center rounded-2xl border border-amber-200 bg-amber-50/40 p-4 sm:col-span-4 dark:border-stone-800 dark:bg-stone-800/40">
+                      <div className="text-xs font-bold uppercase tracking-wider text-stone-600 dark:text-stone-300">
+                        Tượng Quẻ #{ichingResult.primary.number}
+                      </div>
+                      <div className="mt-3 w-full max-w-[160px] space-y-2">
+                        {[...ichingResult.lines].reverse().map((val, revIdx) => {
+                          const lineNum = 6 - revIdx;
+                          const isYang = val === 7 || val === 9;
+                          const isMoving = val === 6 || val === 9;
+                          return (
+                            <div key={lineNum} className="flex items-center gap-2">
+                              <span className="w-5 text-[10px] font-bold text-stone-400">
+                                H{lineNum}
+                              </span>
+                              {isYang ? (
+                                <div
+                                  className={`h-2.5 flex-1 rounded-xs ${
+                                    isMoving ? 'bg-red-600' : 'bg-stone-800 dark:bg-amber-200'
+                                  }`}
+                                />
+                              ) : (
+                                <div className="flex flex-1 gap-2">
+                                  <div
+                                    className={`h-2.5 flex-1 rounded-xs ${
+                                      isMoving ? 'bg-red-600' : 'bg-stone-800 dark:bg-amber-200'
+                                    }`}
+                                  />
+                                  <div
+                                    className={`h-2.5 flex-1 rounded-xs ${
+                                      isMoving ? 'bg-red-600' : 'bg-stone-800 dark:bg-amber-200'
+                                    }`}
+                                  />
+                                </div>
+                              )}
+                              <span className="w-4 text-center text-[11px] font-bold text-red-600">
+                                {val === 9 ? '○' : val === 6 ? '×' : ''}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                      <div className="mt-3 text-center text-[11px] text-stone-500 dark:text-stone-400">
+                        Thượng: <strong>{ichingResult.upperTrigram}</strong>
+                        <br />
+                        Hạ: <strong>{ichingResult.lowerTrigram}</strong>
+                      </div>
                     </div>
-                    <div className="mt-3 w-full max-w-[160px] space-y-2">
-                      {[...ichingResult.lines].reverse().map((val, revIdx) => {
-                        const lineNum = 6 - revIdx;
-                        const isYang = val === 7 || val === 9;
-                        const isMoving = val === 6 || val === 9;
-                        return (
-                          <div key={lineNum} className="flex items-center gap-2">
-                            <span className="w-5 text-[10px] font-bold text-stone-400">
-                              H{lineNum}
-                            </span>
-                            {isYang ? (
-                              <div
-                                className={`h-2.5 flex-1 rounded-xs ${
-                                  isMoving ? 'bg-red-600' : 'bg-stone-800 dark:bg-amber-200'
-                                }`}
-                              />
-                            ) : (
-                              <div className="flex flex-1 gap-2">
-                                <div
-                                  className={`h-2.5 flex-1 rounded-xs ${
-                                    isMoving ? 'bg-red-600' : 'bg-stone-800 dark:bg-amber-200'
-                                  }`}
-                                />
-                                <div
-                                  className={`h-2.5 flex-1 rounded-xs ${
-                                    isMoving ? 'bg-red-600' : 'bg-stone-800 dark:bg-amber-200'
-                                  }`}
-                                />
-                              </div>
-                            )}
-                            <span className="w-4 text-center text-[11px] font-bold text-red-600">
-                              {val === 9 ? '○' : val === 6 ? '×' : ''}
+
+                    {/* Quẻ Chủ + Quẻ Hỗ + Quẻ Biến */}
+                    <div className="space-y-2.5 sm:col-span-8">
+                      <div className="rounded-2xl border border-red-200 bg-red-50/60 p-3.5 dark:border-red-900/50 dark:bg-red-950/30">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <div className="text-[11px] font-bold uppercase text-red-700 dark:text-amber-300">
+                              Quẻ Chủ (Bản Quái) · Quẻ số {ichingResult.primary.number}
+                            </div>
+                            <div className="text-base font-extrabold text-stone-900 dark:text-stone-100">
+                              {ichingResult.primary.name} ({ichingResult.primary.hanViet})
+                            </div>
+                          </div>
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                              ICHING_RATING_BADGE[ichingResult.primary.rating]
+                            }`}
+                          >
+                            {ICHING_RATING_LABEL[ichingResult.primary.rating]}
+                          </span>
+                        </div>
+                        <p className="mt-1.5 text-xs leading-relaxed text-stone-700 dark:text-stone-200">
+                          <strong>Quái từ:</strong> {ichingResult.primary.judgment}
+                        </p>
+                        <p className="mt-1 text-xs leading-relaxed text-emerald-800 dark:text-emerald-300">
+                          <strong>Lời khuyên:</strong> {ichingResult.primary.advice}
+                        </p>
+                      </div>
+
+                      <div className="rounded-2xl border border-amber-200 bg-amber-50/40 p-3 text-xs dark:border-stone-800 dark:bg-stone-800/40">
+                        <div className="font-bold text-stone-800 dark:text-stone-200">
+                          Quẻ Hỗ (Diễn biến ẩn bên trong):{' '}
+                          <span className="text-amber-800 dark:text-amber-300">
+                            Quẻ {ichingResult.nuclear.number} · {ichingResult.nuclear.name}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-[11px] text-stone-600 dark:text-stone-300">
+                          {ichingResult.nuclear.judgment}
+                        </p>
+                      </div>
+
+                      {ichingResult.changed ? (
+                        <div className="rounded-2xl border border-amber-200 bg-white p-3 text-xs dark:border-stone-800 dark:bg-stone-900/70">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="font-bold text-stone-800 dark:text-stone-200">
+                              Quẻ Biến (Động Hào {ichingResult.movingLineIndices.join(', ')}):{' '}
+                              <span className="text-red-700 dark:text-amber-300">
+                                Quẻ {ichingResult.changed.number} · {ichingResult.changed.name}
+                              </span>
+                            </div>
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                ICHING_RATING_BADGE[ichingResult.changed.rating]
+                              }`}
+                            >
+                              {ICHING_RATING_LABEL[ichingResult.changed.rating]}
                             </span>
                           </div>
-                        );
-                      })}
-                    </div>
-                    <div className="mt-3 text-center text-[11px] text-stone-500 dark:text-stone-400">
-                      Thượng: <strong>{ichingResult.upperTrigram}</strong>
-                      <br />
-                      Hạ: <strong>{ichingResult.lowerTrigram}</strong>
+                          <p className="mt-1 text-[11px] text-stone-600 dark:text-stone-300">
+                            {ichingResult.changed.judgment} {ichingResult.changed.advice}
+                          </p>
+                        </div>
+                      ) : (
+                        <p className="text-xs text-stone-500 dark:text-stone-400">
+                          Quẻ tĩnh (không có hào động) — luận chính theo Quẻ Chủ & Quẻ Hỗ.
+                        </p>
+                      )}
                     </div>
                   </div>
 
-                  {/* Luận giải Quẻ Chủ & Quẻ Biến */}
-                  <div className="space-y-3 sm:col-span-8">
-                    <div className="rounded-2xl border border-red-200 bg-red-50/60 p-4 dark:border-red-900/50 dark:bg-red-950/30">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                          <div className="text-[11px] font-bold uppercase text-red-700 dark:text-amber-300">
-                            Quẻ Chủ (Bản Quái) · Quẻ số {ichingResult.primary.number}
-                          </div>
-                          <div className="text-base font-extrabold text-stone-900 dark:text-stone-100">
-                            {ichingResult.primary.name} ({ichingResult.primary.hanViet})
-                          </div>
-                        </div>
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                            ICHING_RATING_BADGE[ichingResult.primary.rating]
-                          }`}
-                        >
-                          {ICHING_RATING_LABEL[ichingResult.primary.rating]}
-                        </span>
-                      </div>
-                      <p className="mt-2 text-xs leading-relaxed text-stone-700 dark:text-stone-200">
-                        <strong>Quái từ:</strong> {ichingResult.primary.judgment}
-                      </p>
-                      <p className="mt-1 text-xs leading-relaxed text-emerald-800 dark:text-emerald-300">
-                        <strong>Lời khuyên:</strong> {ichingResult.primary.advice}
-                      </p>
-                    </div>
-
-                    {ichingResult.changed ? (
-                      <div className="rounded-2xl border border-amber-200 bg-white p-3.5 dark:border-stone-800 dark:bg-stone-900/70">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="text-xs font-bold text-stone-800 dark:text-stone-200">
-                            Quẻ Biến (Chi Quái — động Hào{' '}
-                            {ichingResult.movingLineIndices.join(', ')}):{' '}
-                            <span className="text-red-700 dark:text-amber-300">
-                              Quẻ {ichingResult.changed.number} · {ichingResult.changed.name}
-                            </span>
-                          </div>
-                          <span
-                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                              ICHING_RATING_BADGE[ichingResult.changed.rating]
-                            }`}
-                          >
-                            {ICHING_RATING_LABEL[ichingResult.changed.rating]}
-                          </span>
-                        </div>
-                        <p className="mt-1.5 text-xs text-stone-600 dark:text-stone-300">
-                          <strong>Xu hướng biến chuyển:</strong> {ichingResult.changed.judgment}{' '}
-                          {ichingResult.changed.advice}
+                  {/* Luận giải 4 lĩnh vực */}
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {[
+                      { label: 'Công danh & Sự nghiệp', text: ichingResult.aspects.career },
+                      { label: 'Tài lộc & Đầu tư', text: ichingResult.aspects.wealth },
+                      { label: 'Tình duyên & Gia đạo', text: ichingResult.aspects.love },
+                      { label: 'Xuất hành & Đi xa', text: ichingResult.aspects.travel },
+                    ].map((a) => (
+                      <div
+                        key={a.label}
+                        className="rounded-xl border border-stone-200 bg-stone-50/70 p-2.5 text-xs dark:border-stone-800 dark:bg-stone-800/40"
+                      >
+                        <div className="font-bold text-stone-900 dark:text-stone-100">{a.label}</div>
+                        <p className="mt-0.5 text-[11px] leading-relaxed text-stone-600 dark:text-stone-300">
+                          {a.text}
                         </p>
                       </div>
-                    ) : (
-                      <p className="text-xs text-stone-500 dark:text-stone-400">
-                        Quẻ tĩnh (không có hào động) — luận chính theo Quẻ Chủ.
-                      </p>
-                    )}
+                    ))}
                   </div>
                 </div>
               )}
             </div>
           )}
 
-          {/* 4. CUNG HOÀNG ĐẠO PHƯƠNG TÂY */}
+          {/* 5. CUNG HOÀNG ĐẠO PHƯƠNG TÂY CHUYÊN SÂU */}
           {tab === 'zodiac' && (
             <div className="space-y-3.5">
               <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-amber-200/80 bg-amber-50/50 p-3 dark:border-stone-800 dark:bg-stone-800/40">
@@ -655,7 +977,7 @@ export function DivinationModal({ currentYear, onClose }: DivinationModalProps) 
                       {zodiac.name} ({zodiac.englishName})
                     </div>
                     <div className="text-xs font-semibold text-red-700 dark:text-amber-300">
-                      {zodiac.dateRange} · Nguyên tố: {zodiac.element} · Chủ tinh:{' '}
+                      {zodiac.dateRange} · Nguyên tố: {zodiac.element} · {zodiac.modality} · Chủ tinh:{' '}
                       {zodiac.rulingPlanet}
                     </div>
                   </div>
@@ -673,14 +995,49 @@ export function DivinationModal({ currentYear, onClose }: DivinationModalProps) 
                     </span>
                   ))}
                 </div>
-                <div className="mt-3 text-xs text-stone-600 dark:text-stone-300">
-                  <strong>Cung hợp nhất:</strong> {zodiac.compatibleSigns.join(', ')}
+
+                <div className="mt-4 grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2">
+                  <div className="rounded-xl bg-white/85 p-3 dark:bg-stone-900/70">
+                    <div className="font-bold text-rose-700 dark:text-rose-300">
+                      Tình yêu & Quan hệ
+                    </div>
+                    <p className="mt-1 leading-relaxed text-stone-600 dark:text-stone-300">
+                      {zodiac.loveDetail}
+                    </p>
+                  </div>
+                  <div className="rounded-xl bg-white/85 p-3 dark:bg-stone-900/70">
+                    <div className="font-bold text-emerald-700 dark:text-emerald-300">
+                      Sự nghiệp & Thế mạnh
+                    </div>
+                    <p className="mt-1 leading-relaxed text-stone-600 dark:text-stone-300">
+                      {zodiac.careerDetail}
+                    </p>
+                  </div>
+                  <div className="rounded-xl bg-white/85 p-3 dark:bg-stone-900/70">
+                    <div className="font-bold text-amber-800 dark:text-amber-300">
+                      Điểm cần khắc phục
+                    </div>
+                    <p className="mt-1 leading-relaxed text-stone-600 dark:text-stone-300">
+                      {zodiac.watchOut}
+                    </p>
+                  </div>
+                  <div className="rounded-xl bg-white/85 p-3 dark:bg-stone-900/70">
+                    <div className="font-bold text-stone-800 dark:text-stone-200">
+                      Yếu tố may mắn & Hợp cung
+                    </div>
+                    <p className="mt-1 leading-relaxed text-stone-600 dark:text-stone-300">
+                      <strong>Số may mắn:</strong> {zodiac.luckyNumbers} ·{' '}
+                      <strong>Màu hợp:</strong> {zodiac.luckyColors}
+                      <br />
+                      <strong>Cung hợp nhất:</strong> {zodiac.compatibleSigns.join(', ')}
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
           )}
 
-          {/* 5. XEM HỢP TUỔI (VỢ CHỒNG / LÀM ĂN) */}
+          {/* 6. XEM HỢP TUỔI (VỢ CHỒNG / LÀM ĂN) */}
           {tab === 'compatibility' && (
             <div className="space-y-3.5">
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">

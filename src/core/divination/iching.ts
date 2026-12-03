@@ -13,10 +13,18 @@ export interface IChingCastResult {
   /** 6 hào từ dưới lên trên (index 0 = Hào 1, index 5 = Hào 6). 6=Lão Âm động, 7=Thiếu Dương, 8=Thiếu Âm, 9=Lão Dương động */
   lines: [CoinLineValue, CoinLineValue, CoinLineValue, CoinLineValue, CoinLineValue, CoinLineValue];
   primary: IChingHexagram;
+  /** Quẻ Hỗ (Hỗ Quái): ghép Hào 2-3-4 làm Hạ Quái, Hào 3-4-5 làm Thượng Quái — biểu thị diễn biến ẩn bên trong */
+  nuclear: IChingHexagram;
   changed: IChingHexagram | null;
   movingLineIndices: number[]; // 1..6
   upperTrigram: string;
   lowerTrigram: string;
+  aspects: {
+    career: string;
+    wealth: string;
+    love: string;
+    travel: string;
+  };
 }
 
 // Mã nhị phân 3 hào từ dưới lên trên (bit 0 = hào dưới, bit 1 = hào giữa, bit 2 = hào trên; 1 = Dương, 0 = Âm)
@@ -120,6 +128,43 @@ function trigramBits(l1: number, l2: number, l3: number): number {
   return (l1 ? 1 : 0) | ((l2 ? 1 : 0) << 1) | ((l3 ? 1 : 0) << 2);
 }
 
+function buildHexagramAspects(
+  primary: IChingHexagram,
+  changed: IChingHexagram | null,
+): IChingCastResult['aspects'] {
+  const trend = changed ? ` Sau có xu hướng chuyển sang ${changed.name}.` : '';
+  if (primary.rating === 'dai-cat') {
+    return {
+      career: `Công danh thuận lợi, có quý nhân nâng đỡ, dễ đạt bước tiến rõ rệt.${trend}`,
+      wealth: 'Tài lộc vượng, giao dịch ký kết hanh thông nhưng vẫn nên giữ đức khiêm nhường.',
+      love: 'Tình cảm hòa hợp, chân thành, gia đạo êm ấm và có tin vui.',
+      travel: 'Xuất hành thuận buồm xuôi gió, gặp người tốt giúp đỡ.',
+    };
+  }
+  if (primary.rating === 'cat') {
+    return {
+      career: `Công việc tiến triển ổn định, kiên trì đúng lộ trình sẽ gặt hái kết quả tốt.${trend}`,
+      wealth: 'Tài chính khởi sắc từ công sức thực tế; tránh đầu tư theo đám đông.',
+      love: 'Quan hệ êm đẹp, giao tiếp cởi mở giúp tăng sự tin cậy.',
+      travel: 'Đi lại bình an, nên chọn giờ Hoàng Đạo và chuẩn bị chu đáo.',
+    };
+  }
+  if (primary.rating === 'trung') {
+    return {
+      career: `Giai đoạn tích lũy và điều chỉnh chiến lược; không nên nóng vội đốt cháy giai đoạn.${trend}`,
+      wealth: 'Tiền bạc ở mức cân bằng, ưu tiên bảo toàn vốn và kiểm soát chi tiêu.',
+      love: 'Cần lắng nghe nhiều hơn để tránh hiểu lầm nhỏ tích tụ.',
+      travel: 'Đi xa bình thường nhưng cần kiểm tra kỹ lịch trình, giấy tờ.',
+    };
+  }
+  return {
+    career: `Trước mắt có thử thách cần bình tĩnh hóa giải; ưu tiên củng cố nội lực hơn là mở rộng ồ ạt.${trend}`,
+    wealth: 'Cẩn trọng rủi ro tài chính, tránh cho vay mượn hoặc đầu tư mạo hiểm.',
+    love: 'Giữ sự ôn hòa, tránh tranh cãi lúc nóng giận để bảo vệ hòa khí.',
+    travel: 'Nếu không cấp thiết nên lùi lịch hoặc chọn ngày xuất hành Lý Thuần Phong tốt.',
+  };
+}
+
 /**
  * Tra Quẻ Kinh Dịch từ 6 hào (từ dưới lên trên: index 0..5).
  */
@@ -130,6 +175,11 @@ export function resolveIChingFromLines(
   const lower = trigramBits(primaryBits[0], primaryBits[1], primaryBits[2]);
   const upper = trigramBits(primaryBits[3], primaryBits[4], primaryBits[5]);
   const primary = HEXAGRAMS[`${upper}-${lower}`];
+
+  // Quẻ Hỗ (Hỗ Quái): Hào 2-3-4 (index 1,2,3) làm Hạ Quái, Hào 3-4-5 (index 2,3,4) làm Thượng Quái
+  const nucLower = trigramBits(primaryBits[1], primaryBits[2], primaryBits[3]);
+  const nucUpper = trigramBits(primaryBits[2], primaryBits[3], primaryBits[4]);
+  const nuclear = HEXAGRAMS[`${nucUpper}-${nucLower}`];
 
   const movingLineIndices: number[] = [];
   const changedBits = lines.map((v, idx) => {
@@ -154,10 +204,12 @@ export function resolveIChingFromLines(
   return {
     lines,
     primary,
+    nuclear,
     changed,
     movingLineIndices,
     upperTrigram: TRIGRAM_NAMES[upper],
     lowerTrigram: TRIGRAM_NAMES[lower],
+    aspects: buildHexagramAspects(primary, changed),
   };
 }
 

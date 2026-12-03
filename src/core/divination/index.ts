@@ -1,3 +1,4 @@
+export * from './bazi';
 export * from './numerology';
 export * from './zodiac';
 export * from './compatibility';

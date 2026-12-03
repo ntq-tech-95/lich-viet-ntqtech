@@ -5,6 +5,7 @@ export interface NumerologyMeaning {
   strengths: string;
   challenges: string;
   advice: string;
+  careers?: string;
 }
 
 export interface BirthChartArrow {
@@ -14,8 +15,20 @@ export interface BirthChartArrow {
   meaning: string;
 }
 
+export interface LifePinnacle {
+  index: number; // 1..4
+  number: number;
+  challengeNumber: number;
+  ageRange: string;
+  isCurrent: boolean;
+  theme: string;
+}
+
 export interface NumerologyProfile {
   lifePath: NumerologyMeaning;
+  attitude: NumerologyMeaning;
+  birthday: NumerologyMeaning;
+  maturity: NumerologyMeaning | null;
   expression: NumerologyMeaning | null;
   soulUrge: NumerologyMeaning | null;
   personality: NumerologyMeaning | null;
@@ -25,8 +38,10 @@ export interface NumerologyProfile {
     theme: string;
     advice: string;
   };
+  pinnacles: LifePinnacle[];
   birthChartCounts: Record<number, number>;
   arrows: BirthChartArrow[];
+  emptyArrows: BirthChartArrow[];
 }
 
 const PYTHAGOREAN_MAP: Record<string, number> = {
@@ -165,6 +180,44 @@ const ARROW_DEFS: BirthChartArrow[] = [
   { id: '357', numbers: [3, 5, 7], name: 'Mũi tên Nhạy bén tâm linh', meaning: 'Trực giác tốt, có duyên với triết lý và chiều sâu tinh thần.' },
 ];
 
+const EMPTY_ARROW_DEFS: BirthChartArrow[] = [
+  { id: 'empty-159', numbers: [1, 5, 9], name: 'Mũi tên Trì hoãn (Thiếu 1-5-9)', meaning: 'Đôi khi thiếu quyết tâm dài hạn; nên chia mục tiêu nhỏ và đặt hạn chót rõ ràng.' },
+  { id: 'empty-357', numbers: [3, 5, 7], name: 'Mũi tên Hoài nghi (Thiếu 3-5-7)', meaning: 'Cần bằng chứng thực tế mới tin; nên mở lòng trải nghiệm và tin vào trực giác hơn.' },
+  { id: 'empty-456', numbers: [4, 5, 6], name: 'Mũi tên Uất giận (Thiếu 4-5-6)', meaning: 'Dễ nhạy cảm khi kỳ vọng không thành; nên tập giao tiếp nhẹ nhàng và quản trị kỳ vọng.' },
+  { id: 'empty-258', numbers: [2, 5, 8], name: 'Mũi tên Nhạy cảm (Thiếu 2-5-8)', meaning: 'Dễ bị ảnh hưởng bởi lời nhận xét xung quanh; cần rèn bản lĩnh cảm xúc vững vàng.' },
+  { id: 'empty-369', numbers: [3, 6, 9], name: 'Mũi tên Trí nhớ ngắn (Thiếu 3-6-9)', meaning: 'Nên ghi chép kế hoạch, đọc sách thường xuyên để giữ trí óc sắc bén.' },
+  { id: 'empty-147', numbers: [1, 4, 7], name: 'Mũi tên Thiếu trật tự (Thiếu 1-4-7)', meaning: 'Thiên về ý tưởng hơn chi tiết; nên rèn thói quen ngăn nắp và kỷ luật từng ngày.' },
+];
+
+const CAREERS_BY_NUMBER: Record<number, string> = {
+  1: 'Quản trị doanh nghiệp, Khởi nghiệp, Đạo diễn, Kiến trúc sư, Kỹ sư trưởng',
+  2: 'Tư vấn tâm lý, Nhân sự, Ngoại giao, Giáo dục, Chăm sóc khách hàng cao cấp',
+  3: 'Truyền thông, Marketing, Sáng tạo nội dung, Nghệ thuật, Diễn giả, Đào tạo',
+  4: 'Kỹ thuật, Tài chính kế toán, Xây dựng, Quản lý vận hành, Lập trình hệ thống',
+  5: 'Du lịch, Thương mại, Báo chí, Kinh doanh quốc tế, Công nghệ đổi mới',
+  6: 'Y tế, Giáo dục, Thiết kế nội thất, Thẩm mỹ, Dịch vụ gia đình & cộng đồng',
+  7: 'Nghiên cứu khoa học, Phân tích dữ liệu, Công nghệ thông tin, Luật, Triết học',
+  8: 'Tài chính đầu tư, Bất động sản, Điều hành cấp cao, Ngân hàng, Kinh doanh lớn',
+  9: 'Giáo dục, Tổ chức cộng đồng, Nghệ thuật nhân văn, Y dược, Cố vấn phát triển',
+  11: 'Cố vấn chiến lược, Giảng dạy, Tâm lý học, Nghệ thuật truyền cảm hứng, Lãnh đạo tinh thần',
+  22: 'Kiến trúc sư hệ thống, Doanh nhân quy mô lớn, Quy hoạch, Lãnh đạo tổ chức lớn',
+  33: 'Giáo dục, Chữa lành, Hoạt động nhân đạo, Cố vấn phát triển con người',
+};
+
+const PINNACLE_THEMES: Record<number, string> = {
+  1: 'Giai đoạn tự lập, khẳng định bản lĩnh cá nhân và mở lối đi riêng.',
+  2: 'Giai đoạn hợp tác, xây dựng quan hệ sâu sắc và rèn sự kiên nhẫn.',
+  3: 'Giai đoạn sáng tạo nở rộ, mở rộng giao tiếp và thể hiện tài năng.',
+  4: 'Giai đoạn xây nền móng sự nghiệp, kỷ luật và tích lũy tài sản bền vững.',
+  5: 'Giai đoạn đổi mới, dịch chuyển, trải nghiệm rộng mở và bứt phá giới hạn.',
+  6: 'Giai đoạn gắn kết gia đình, đảm nhận trách nhiệm lớn và gặt hái bình an.',
+  7: 'Giai đoạn đào sâu chuyên môn, chiêm nghiệm trí tuệ và nâng tầm nội lực.',
+  8: 'Giai đoạn đỉnh cao tài chính, quyền lực điều hành và thu hoạch thành tựu vật chất.',
+  9: 'Giai đoạn trưởng thành viên mãn, cống hiến cộng đồng và hoàn tất chu kỳ lớn.',
+  11: 'Giai đoạn trực giác và tầm ảnh hưởng tinh thần phát triển mạnh mẽ.',
+  22: 'Giai đoạn kiến tạo công trình hoặc sự nghiệp có sức ảnh hưởng sâu rộng.',
+  33: 'Giai đoạn phụng sự, dẫn dắt và lan tỏa giá trị nhân văn.',
+};
 /**
  * Rút gọn số theo chuẩn Pitago (giữ nguyên số Master 11, 22, 33 khi `preserveMaster = true`).
  */
@@ -251,6 +304,73 @@ export function calculateNumerologyProfile(
       counts[a.numbers[2]] > 0,
   );
 
+  const emptyArrows = EMPTY_ARROW_DEFS.filter(
+    (a) =>
+      counts[a.numbers[0]] === 0 &&
+      counts[a.numbers[1]] === 0 &&
+      counts[a.numbers[2]] === 0,
+  );
+
+  // Số Thái Độ & Số Ngày Sinh
+  const attitudeNum = reducePythagorean(day + month, false);
+  const birthdayNum = reducePythagorean(day, true);
+
+  // 4 Đỉnh Cao Cuộc Đời (Kim Tự Tháp Pitago) & 4 Thử Thách
+  const baseLP = reducePythagorean(lifePathNum, false);
+  const p1End = 36 - baseLP;
+  const p2End = p1End + 9;
+  const p3End = p2End + 9;
+  const currentAge = Math.max(0, targetYear - year);
+
+  const dSingle = reducePythagorean(day, false);
+  const mSingle = reducePythagorean(month, false);
+  const ySingle = reducePythagorean(year, false);
+
+  const p1Num = reducePythagorean(mSingle + dSingle, true);
+  const p2Num = reducePythagorean(dSingle + ySingle, true);
+  const p3Num = reducePythagorean(p1Num + p2Num, true);
+  const p4Num = reducePythagorean(mSingle + ySingle, true);
+
+  const c1 = Math.abs(mSingle - dSingle);
+  const c2 = Math.abs(dSingle - ySingle);
+  const c3 = Math.abs(c1 - c2);
+  const c4 = Math.abs(mSingle - ySingle);
+
+  const pinnacles: LifePinnacle[] = [
+    {
+      index: 1,
+      number: p1Num,
+      challengeNumber: c1,
+      ageRange: `Từ 0 đến ${p1End} tuổi`,
+      isCurrent: currentAge <= p1End,
+      theme: PINNACLE_THEMES[p1Num] ?? PINNACLE_THEMES[reducePythagorean(p1Num, false)],
+    },
+    {
+      index: 2,
+      number: p2Num,
+      challengeNumber: c2,
+      ageRange: `Từ ${p1End + 1} đến ${p2End} tuổi`,
+      isCurrent: currentAge > p1End && currentAge <= p2End,
+      theme: PINNACLE_THEMES[p2Num] ?? PINNACLE_THEMES[reducePythagorean(p2Num, false)],
+    },
+    {
+      index: 3,
+      number: p3Num,
+      challengeNumber: c3,
+      ageRange: `Từ ${p2End + 1} đến ${p3End} tuổi`,
+      isCurrent: currentAge > p2End && currentAge <= p3End,
+      theme: PINNACLE_THEMES[p3Num] ?? PINNACLE_THEMES[reducePythagorean(p3Num, false)],
+    },
+    {
+      index: 4,
+      number: p4Num,
+      challengeNumber: c4,
+      ageRange: `Từ ${p3End + 1} tuổi trở đi`,
+      isCurrent: currentAge > p3End,
+      theme: PINNACLE_THEMES[p4Num] ?? PINNACLE_THEMES[reducePythagorean(p4Num, false)],
+    },
+  ];
+
   // Tính các chỉ số từ Họ Tên (nếu người dùng có nhập)
   const normalized = normalizeVietnameseName(fullName);
   let expression: NumerologyMeaning | null = null;
@@ -287,8 +407,18 @@ export function calculateNumerologyProfile(
     if (totalConsonants > 0) personality = MEANINGS[reducePythagorean(totalConsonants, true)];
   }
 
+  const maturity = expression
+    ? MEANINGS[reducePythagorean(lifePathNum + expression.number, true)]
+    : null;
+
   return {
-    lifePath: MEANINGS[lifePathNum],
+    lifePath: {
+      ...MEANINGS[lifePathNum],
+      careers: CAREERS_BY_NUMBER[lifePathNum],
+    },
+    attitude: MEANINGS[attitudeNum],
+    birthday: MEANINGS[birthdayNum],
+    maturity,
     expression,
     soulUrge,
     personality,
@@ -297,7 +427,9 @@ export function calculateNumerologyProfile(
       number: personalYearNum,
       ...PERSONAL_YEAR_THEMES[personalYearNum],
     },
+    pinnacles,
     birthChartCounts: counts,
     arrows,
+    emptyArrows,
   };
 }
