@@ -4,6 +4,7 @@ import { DayDetailCard } from './components/DayDetailCard';
 import { DivinationModal } from './components/DivinationModal';
 import { EventModal } from './components/EventModal';
 import { EventsManagerModal } from './components/EventsManagerModal';
+import { FengShuiModal } from './components/FengShuiModal';
 import { GoodDayFinderModal } from './components/GoodDayFinderModal';
 import { Header } from './components/Header';
 import { HolidayListModal } from './components/HolidayListModal';
@@ -57,6 +58,7 @@ export function App() {
   const [showConverter, setShowConverter] = useState(false);
   const [showHoroscope, setShowHoroscope] = useState(false);
   const [showDivination, setShowDivination] = useState(false);
+  const [showFengShui, setShowFengShui] = useState(false);
   const [showGoodDays, setShowGoodDays] = useState(false);
   const [goodDayBirthYear, setGoodDayBirthYear] = useState<number | null>(null);
   const [goodDayPurpose, setGoodDayPurpose] = useState<GoodDayPurpose>('all');
@@ -190,6 +192,7 @@ export function App() {
         onOpenConverter={() => setShowConverter(true)}
         onOpenHoroscope={() => setShowHoroscope(true)}
         onOpenDivination={() => setShowDivination(true)}
+        onOpenFengShui={() => setShowFengShui(true)}
         onOpenGoodDays={() => {
           setGoodDayBirthYear(null);
           setGoodDayPurpose('all');
@@ -304,6 +307,13 @@ export function App() {
         <DivinationModal
           currentYear={todaySolar.year}
           onClose={() => setShowDivination(false)}
+        />
+      )}
+
+      {showFengShui && (
+        <FengShuiModal
+          defaultTargetYear={viewYear}
+          onClose={() => setShowFengShui(false)}
         />
       )}
 

@@ -1,11 +1,13 @@
 import {
   CheckCircle2,
   Coins,
+  Eye,
   Hash,
   HeartHandshake,
   Layers,
   RefreshCw,
   Scale,
+  ScrollText,
   ShieldAlert,
   Sparkles,
   Stars,
@@ -16,11 +18,20 @@ import {
   calculateBaZiProfile,
   calculateNumerologyProfile,
   castIChingHexagram,
+  drawBoiKieu,
+  drawPlayingCard,
   drawTarotSpread,
+  drawXam,
   evaluateAgeCompatibility,
   getWesternZodiac,
+  lookupEyeTwitch,
+  lookupSneeze,
+  type BoiKieuResult,
   type DrawnTarotCard,
   type IChingCastResult,
+  type PlayingCardResult,
+  type XamResult,
+  type XamTradition,
 } from '../core/divination';
 import {
   CHI,
@@ -42,14 +53,18 @@ type DivinationTab =
   | 'numerology'
   | 'tarot'
   | 'iching'
+  | 'xam'
+  | 'folk'
   | 'zodiac'
   | 'compatibility';
 
 const TABS: { id: DivinationTab; label: string; icon: typeof Sparkles }[] = [
   { id: 'bazi', label: 'Tứ Trụ & Cân Xương', icon: Layers },
   { id: 'numerology', label: 'Thần Số Học', icon: Hash },
-  { id: 'tarot', label: 'Bài Tarot', icon: Sparkles },
+  { id: 'xam', label: 'Xin Xăm', icon: ScrollText },
   { id: 'iching', label: 'Kinh Dịch', icon: Coins },
+  { id: 'tarot', label: 'Bài Tarot', icon: Sparkles },
+  { id: 'folk', label: 'Bói Dân Gian', icon: Eye },
   { id: 'zodiac', label: 'Hoàng Đạo', icon: Stars },
   { id: 'compatibility', label: 'Hợp Tuổi', icon: HeartHandshake },
 ];
@@ -123,6 +138,23 @@ export function DivinationModal({ currentYear, onClose }: DivinationModalProps) 
   // State Kinh Dịch
   const [ichingQuestion, setIchingQuestion] = useState<string>('');
   const [ichingResult, setIchingResult] = useState<IChingCastResult | null>(null);
+
+  // State Xin Xăm
+  const [xamTradition, setXamTradition] = useState<XamTradition>('quan-am');
+  const [xamResult, setXamResult] = useState<XamResult | null>(null);
+
+  // State Bói Dân Gian (Bói Kiều, Bài Tây 52 lá, Nháy mắt, Hắt xì hơi)
+  const [kieuResult, setKieuResult] = useState<BoiKieuResult | null>(null);
+  const [cardResult, setCardResult] = useState<PlayingCardResult | null>(null);
+  const [signHourChi, setSignHourChi] = useState<number>(() =>
+    Math.floor(((new Date().getHours() + 1) % 24) / 2),
+  );
+  const [twitchEye, setTwitchEye] = useState<'left' | 'right'>('left');
+  const eyeTwitchInfo = useMemo(
+    () => lookupEyeTwitch(signHourChi, twitchEye),
+    [signHourChi, twitchEye],
+  );
+  const sneezeInfo = useMemo(() => lookupSneeze(signHourChi), [signHourChi]);
 
   // State Xem Hợp Tuổi
   const [yearA, setYearA] = useState<number>(savedProfile.birthYear);
@@ -930,6 +962,236 @@ export function DivinationModal({ currentYear, onClose }: DivinationModalProps) 
                   </div>
                 </div>
               )}
+            </div>
+          )}
+
+          {/* XIN XĂM QUAN ÂM / QUAN THÁNH / TẢ QUÂN / KHỔNG MINH */}
+          {tab === 'xam' && (
+            <div className="space-y-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-200/80 bg-amber-50/50 p-3 dark:border-stone-800 dark:bg-stone-800/40">
+                <div className="flex flex-wrap gap-1.5">
+                  {(
+                    [
+                      { id: 'quan-am', label: 'Xăm Quan Âm' },
+                      { id: 'quan-thanh', label: 'Xăm Quan Thánh' },
+                      { id: 'ta-quan', label: 'Xăm Tả Quân' },
+                      { id: 'khong-minh', label: 'Xăm Khổng Minh' },
+                    ] as const
+                  ).map((tr) => (
+                    <button
+                      key={tr.id}
+                      type="button"
+                      onClick={() => setXamTradition(tr.id)}
+                      className={`rounded-xl px-2.5 py-1.5 text-xs font-semibold transition ${
+                        xamTradition === tr.id
+                          ? 'bg-red-700 text-white'
+                          : 'bg-white text-stone-700 hover:bg-stone-100 dark:bg-stone-900 dark:text-stone-300'
+                      }`}
+                    >
+                      {tr.label}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setXamResult(drawXam(xamTradition))}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-red-700 to-amber-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:from-red-800 hover:to-amber-700"
+                >
+                  <ScrollText className="h-4 w-4" />
+                  {xamResult ? 'Xin quẻ xăm mới' : 'Thành tâm lắc ống xăm'}
+                </button>
+              </div>
+
+              {!xamResult ? (
+                <div className="rounded-2xl border border-dashed border-amber-300 bg-amber-50/30 p-8 text-center dark:border-stone-700 dark:bg-stone-800/30">
+                  <div className="text-3xl">🎋</div>
+                  <p className="mt-2 text-sm font-bold text-stone-800 dark:text-stone-200">
+                    Xin Xăm Cổ Truyền (100 Quẻ Linh Xăm)
+                  </p>
+                  <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                    Chọn dòng xăm, thành tâm khấn nguyện điều muốn hỏi rồi nhấn <strong>Lắc ống xăm</strong>.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3 rounded-2xl border border-red-200 bg-gradient-to-br from-red-50/80 to-amber-50/70 p-4 dark:border-red-900/50 dark:from-red-950/35 dark:to-stone-900">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="text-[11px] font-bold uppercase text-red-700 dark:text-amber-300">
+                        {xamResult.traditionName} · Quẻ số {xamResult.number}
+                      </div>
+                      <div className="text-base font-extrabold text-stone-900 dark:text-stone-100">
+                        {xamResult.title}
+                      </div>
+                    </div>
+                    <span className="rounded-full bg-red-700 px-3 py-1 text-xs font-extrabold text-white">
+                      {xamResult.rank}
+                    </span>
+                  </div>
+                  <pre className="rounded-xl bg-white/85 p-3 font-serif text-xs leading-relaxed whitespace-pre-wrap italic text-red-900 dark:bg-stone-900/70 dark:text-amber-200">
+                    {xamResult.poem}
+                  </pre>
+                  <p className="text-xs leading-relaxed text-stone-700 dark:text-stone-200">
+                    <strong>Giải nghĩa:</strong> {xamResult.meaning}
+                  </p>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 text-xs">
+                    <div className="rounded-xl bg-white/80 p-2.5 dark:bg-stone-900/60">
+                      <strong>Công danh:</strong> {xamResult.details.career}
+                    </div>
+                    <div className="rounded-xl bg-white/80 p-2.5 dark:bg-stone-900/60">
+                      <strong>Tài lộc:</strong> {xamResult.details.wealth}
+                    </div>
+                    <div className="rounded-xl bg-white/80 p-2.5 dark:bg-stone-900/60">
+                      <strong>Tình duyên:</strong> {xamResult.details.love}
+                    </div>
+                    <div className="rounded-xl bg-white/80 p-2.5 dark:bg-stone-900/60">
+                      <strong>Sức khỏe:</strong> {xamResult.details.health}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* BÓI DÂN GIAN: BÓI KIỀU · BÀI TÂY 52 LÁ · NHÁY MẮT · HẮT XÌ HƠI */}
+          {tab === 'folk' && (
+            <div className="space-y-3.5">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {/* Bói Kiều */}
+                <div className="rounded-2xl border border-amber-200 bg-amber-50/40 p-4 dark:border-stone-800 dark:bg-stone-800/40">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="text-sm font-extrabold text-red-900 dark:text-amber-200">
+                      📖 Bói Kiều (Truyện Kiều)
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setKieuResult(drawBoiKieu())}
+                      className="rounded-xl bg-red-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-red-800"
+                    >
+                      Rút câu Kiều
+                    </button>
+                  </div>
+                  {kieuResult ? (
+                    <div className="mt-3 space-y-1.5">
+                      <span className="inline-block rounded-md bg-amber-200/80 px-2 py-0.5 text-[10px] font-bold text-amber-950">
+                        Đánh giá: {kieuResult.rating}
+                      </span>
+                      <p className="whitespace-pre-line font-serif text-xs font-bold italic text-red-900 dark:text-amber-200">
+                        “{kieuResult.verses}”
+                      </p>
+                      <p className="text-xs leading-relaxed text-stone-700 dark:text-stone-300">
+                        {kieuResult.meaning}
+                      </p>
+                    </div>
+                  ) : (
+                    <p className="mt-2 text-xs text-stone-500 dark:text-stone-400">
+                      Nghĩ về điều đang băn khoăn rồi nhấn <strong>Rút câu Kiều</strong> để nhận lời ứng nghiệm từ Truyện Kiều.
+                    </p>
+                  )}
+                </div>
+
+                {/* Bói Bài Tây 52 Lá */}
+                <div className="rounded-2xl border border-amber-200 bg-amber-50/40 p-4 dark:border-stone-800 dark:bg-stone-800/40">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="text-sm font-extrabold text-red-900 dark:text-amber-200">
+                      🃏 Bói Bài Tây 52 Lá (Hàng ngày)
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setCardResult(drawPlayingCard())}
+                      className="rounded-xl bg-red-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-red-800"
+                    >
+                      Rút 1 lá bài
+                    </button>
+                  </div>
+                  {cardResult ? (
+                    <div className="mt-3 space-y-1.5">
+                      <div
+                        className={`text-lg font-black ${
+                          cardResult.isRed
+                            ? 'text-red-600 dark:text-red-400'
+                            : 'text-stone-900 dark:text-stone-100'
+                        }`}
+                      >
+                        {cardResult.label}
+                      </div>
+                      <p className="text-xs leading-relaxed text-stone-700 dark:text-stone-300">
+                        {cardResult.meaning}
+                      </p>
+                      <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                        Lời khuyên: {cardResult.advice}
+                      </p>
+                    </div>
+                  ) : (
+                    <p className="mt-2 text-xs text-stone-500 dark:text-stone-400">
+                      Rút ngẫu nhiên 1 trong 52 lá bài Tây để xem thông điệp tình cảm, tài lộc, công việc trong ngày.
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Bói Nháy Mắt & Hắt Xì Hơi theo 12 khung giờ */}
+              <div className="rounded-2xl border border-amber-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900/70">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-sm font-extrabold text-stone-900 dark:text-stone-100">
+                    👁️ Bói Nháy Mắt & Hắt Xì Hơi (12 Khung Giờ)
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <select
+                      value={signHourChi}
+                      onChange={(e) => setSignHourChi(Number(e.target.value))}
+                      className="rounded-xl border border-amber-200 bg-stone-50 px-2.5 py-1 text-xs font-bold text-stone-900 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100"
+                    >
+                      {CHI.map((c, idx) => (
+                        <option key={c} value={idx}>
+                          Giờ {c} ({HOUR_RANGES[idx]})
+                        </option>
+                      ))}
+                    </select>
+                    <div className="flex rounded-xl bg-stone-100 p-0.5 text-xs dark:bg-stone-800">
+                      <button
+                        type="button"
+                        onClick={() => setTwitchEye('left')}
+                        className={`rounded-lg px-2.5 py-1 font-bold ${
+                          twitchEye === 'left'
+                            ? 'bg-red-700 text-white'
+                            : 'text-stone-600 dark:text-stone-300'
+                        }`}
+                      >
+                        Mắt Trái
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setTwitchEye('right')}
+                        className={`rounded-lg px-2.5 py-1 font-bold ${
+                          twitchEye === 'right'
+                            ? 'bg-red-700 text-white'
+                            : 'text-stone-600 dark:text-stone-300'
+                        }`}
+                      >
+                        Mắt Phải
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 text-xs">
+                  <div className="rounded-xl bg-amber-50/70 p-3 dark:bg-stone-800/50">
+                    <div className="font-bold text-red-800 dark:text-amber-300">
+                      Điềm Nháy {twitchEye === 'left' ? 'Mắt Trái' : 'Mắt Phải'} · {eyeTwitchInfo.hourLabel}
+                    </div>
+                    <p className="mt-1 leading-relaxed text-stone-700 dark:text-stone-300">
+                      {eyeTwitchInfo.meaning}
+                    </p>
+                  </div>
+                  <div className="rounded-xl bg-amber-50/70 p-3 dark:bg-stone-800/50">
+                    <div className="font-bold text-red-800 dark:text-amber-300">
+                      Điềm Hắt Xì Hơi (Nhảy mũi) · {sneezeInfo.hourLabel}
+                    </div>
+                    <p className="mt-1 leading-relaxed text-stone-700 dark:text-stone-300">
+                      {sneezeInfo.meaning}
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
           )}
 

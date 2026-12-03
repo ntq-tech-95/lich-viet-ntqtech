@@ -4,10 +4,19 @@ import {
   calculateLifePathNumber,
   calculateNumerologyProfile,
   castIChingHexagram,
+  drawBoiKieu,
+  drawPlayingCard,
   drawTarotSpread,
+  drawXam,
   evaluateAgeCompatibility,
+  evaluateChildBirthYear,
+  evaluateHouseBuildingAge,
+  evaluateLuBan,
+  findBestXongDatAges,
   getAllHexagramsCount,
   getWesternZodiac,
+  lookupEyeTwitch,
+  lookupSneeze,
   MAJOR_ARCANA,
   normalizeVietnameseName,
   resolveIChingFromLines,
@@ -113,5 +122,36 @@ describe('Multi-Tradition Divination Engines (Accuracy Verification)', () => {
     const crossSpread = drawTarotSpread('five-cross');
     expect(crossSpread).toHaveLength(5);
     expect(new Set(crossSpread.map((c) => c.card.id)).size).toBe(5);
+  });
+
+  it('evaluates Lu Ban rulers, Xong Dat, House Building, Child Birth, Xam & Folk Divination accurately', () => {
+    // 81cm trên thước 52.2cm: 81 % 52.2 = 28.8cm -> cung Nhân Lộc (Tốt)
+    const lb52 = evaluateLuBan(81, '52.2');
+    expect(lb52.isGood).toBe(true);
+    expect(lb52.majorCung).toBe('Nhân Lộc');
+
+    // 81cm trên thước 42.9cm: 81 % 42.9 = 38.1cm -> cung Bản (Tốt)
+    const lb42 = evaluateLuBan(81, '42.9');
+    expect(lb42.isGood).toBe(true);
+
+    const xongDat = findBestXongDatAges(1995, 2027);
+    expect(xongDat.length).toBeGreaterThan(0);
+    expect(xongDat[0].score).toBeGreaterThanOrEqual(6);
+
+    const house = evaluateHouseBuildingAge(1995, 2026);
+    expect(house.canBuild).toBe(false); // 1995 năm 2026 phạm Tam Tai & Hoang Ốc
+    expect(house.suggestedBorrowAges.length).toBeGreaterThan(0);
+
+    const child = evaluateChildBirthYear(1995, 1997, 2026);
+    expect(child.totalScore).toBeGreaterThanOrEqual(0);
+    expect(child.totalScore).toBeLessThanOrEqual(10);
+
+    const xam = drawXam('quan-am');
+    expect(xam.number).toBeGreaterThanOrEqual(1);
+    expect(xam.number).toBeLessThanOrEqual(100);
+    expect(drawBoiKieu().verses.length).toBeGreaterThan(5);
+    expect(drawPlayingCard().label.length).toBeGreaterThan(2);
+    expect(lookupEyeTwitch(0, 'left').meaning.length).toBeGreaterThan(5);
+    expect(lookupSneeze(4).meaning.length).toBeGreaterThan(5);
   });
 });

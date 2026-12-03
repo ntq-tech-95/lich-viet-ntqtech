@@ -14,7 +14,10 @@ export type GoodDayPurpose =
   | 'khai-truong'
   | 'xuat-hanh'
   | 'cuoi-hoi'
-  | 'dong-tho';
+  | 'dong-tho'
+  | 'nhap-trach'
+  | 'mua-xe'
+  | 'an-tang';
 
 export interface GoodDayResult {
   info: FullDayInfo;
@@ -29,6 +32,9 @@ const PREFERRED_TRUC_BY_PURPOSE: Record<GoodDayPurpose, string[]> = {
   'xuat-hanh': ['Khai', 'Thành', 'Kiến', 'Mãn', 'Chấp'],
   'cuoi-hoi': ['Định', 'Thành', 'Mãn', 'Khai'],
   'dong-tho': ['Kiến', 'Định', 'Thành', 'Mãn', 'Khai'],
+  'nhap-trach': ['Thành', 'Khai', 'Mãn', 'Định', 'Bình'],
+  'mua-xe': ['Khai', 'Thành', 'Mãn', 'Định', 'Kiến'],
+  'an-tang': ['Trừ', 'Chấp', 'Bình', 'Thành', 'Bế'],
 };
 
 const NGUYET_KY_DAYS = new Set([5, 14, 23]);

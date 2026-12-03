@@ -1,4 +1,7 @@
 export * from './bazi';
+export * from './fengshui';
+export * from './ageTools';
+export * from './folkDivination';
 export * from './numerology';
 export * from './zodiac';
 export * from './compatibility';

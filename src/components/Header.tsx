@@ -9,6 +9,7 @@ import {
   Moon,
   Plus,
   RefreshCw,
+  Ruler,
   Sparkles,
   Stars,
   Sun,
@@ -23,6 +24,7 @@ interface HeaderProps {
   onOpenConverter: () => void;
   onOpenHoroscope: () => void;
   onOpenDivination: () => void;
+  onOpenFengShui: () => void;
   onOpenGoodDays: () => void;
   onOpenPrayers: () => void;
   onOpenEventsManager: () => void;
@@ -47,6 +49,7 @@ export function Header({
   onOpenConverter,
   onOpenHoroscope,
   onOpenDivination,
+  onOpenFengShui,
   onOpenGoodDays,
   onOpenPrayers,
   onOpenEventsManager,
@@ -120,11 +123,21 @@ export function Header({
           <button
             type="button"
             onClick={onOpenDivination}
-            title="Góc Huyền Học: Thần Số Học, Tarot, Kinh Dịch, Cung Hoàng Đạo, Hợp Tuổi"
+            title="Góc Huyền Học: Tứ Trụ, Cân Xương, Thần Số Học, Xin Xăm, Kinh Dịch, Tarot, Bói Dân Gian"
             className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-white px-2.5 py-1.5 text-sm font-semibold text-stone-700 shadow-2xs transition hover:border-purple-300 hover:bg-purple-50/60 hover:text-purple-800 active:scale-[0.98] dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:border-amber-700 dark:hover:bg-stone-800"
           >
             <Stars className="h-4 w-4 text-purple-600 dark:text-amber-400" />
             <span className="hidden md:inline">Huyền học</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenFengShui}
+            title="Phong Thủy, Thước Lỗ Ban & Xem Tuổi (Xông đất, Làm nhà, Sinh con)"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-white px-2.5 py-1.5 text-sm font-semibold text-stone-700 shadow-2xs transition hover:border-amber-400 hover:bg-amber-50/70 active:scale-[0.98] dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:border-amber-700 dark:hover:bg-stone-800"
+          >
+            <Ruler className="h-4 w-4 text-amber-700 dark:text-amber-400" />
+            <span className="hidden lg:inline">Phong thủy</span>
           </button>
 
           <button

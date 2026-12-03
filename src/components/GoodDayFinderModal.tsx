@@ -24,8 +24,11 @@ const PURPOSES: { id: GoodDayPurpose; label: string }[] = [
   { id: 'all', label: 'Tất cả việc tốt' },
   { id: 'xuat-hanh', label: 'Xuất hành / Đi xa' },
   { id: 'khai-truong', label: 'Khai trương / Cầu tài' },
-  { id: 'cuoi-hoi', label: 'Cưới hỏi' },
-  { id: 'dong-tho', label: 'Động thổ / Sửa nhà' },
+  { id: 'cuoi-hoi', label: 'Kết hôn / Cưới hỏi' },
+  { id: 'dong-tho', label: 'Động thổ / Xây dựng' },
+  { id: 'nhap-trach', label: 'Nhập trạch / Về nhà mới' },
+  { id: 'mua-xe', label: 'Mua xe / Nhận xe' },
+  { id: 'an-tang', label: 'An táng / Cải táng' },
 ];
 
 type RangeMode = 'view-month' | 'next-30' | 'next-90';
