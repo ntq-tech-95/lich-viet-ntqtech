@@ -1,4 +1,6 @@
 import { CHI, HOUR_RANGES } from '../lunar/constants';
+import { getYearNapAm, type NguHanh } from '../lunar/horoscope';
+import { getTodaySolar, jdFromDate, type SolarDate } from '../lunar';
 
 export type XamTradition = 'quan-am' | 'quan-thanh' | 'ta-quan' | 'khong-minh';
 
@@ -339,5 +341,48 @@ export function drawPlayingCard(): PlayingCardResult {
     label: `${rank}${suitObj.suit} (${rank} ${suitObj.name})`,
     meaning: `Chủ về ${SUIT_THEME[suitObj.name]}: ${base.meaning}`,
     advice: base.advice,
+  };
+}
+
+export interface DailyLuckyNumbersResult {
+  birthElement: NguHanh;
+  haDoBaseNumbers: [number, number];
+  luckyPairs: string[];
+  luckyColor: string;
+  note: string;
+}
+
+// Số Hà Đồ theo Ngũ Hành chuẩn cổ thư: Thủy (1,6), Hỏa (2,7), Mộc (3,8), Kim (4,9), Thổ (5,0)
+const HA_DO_BY_ELEMENT: Record<NguHanh, { nums: [number, number]; color: string }> = {
+  Thủy: { nums: [1, 6], color: 'Xanh dương, Đen, Trắng' },
+  Hỏa: { nums: [2, 7], color: 'Đỏ, Cam, Xanh lá' },
+  Mộc: { nums: [3, 8], color: 'Xanh lá, Xanh dương' },
+  Kim: { nums: [4, 9], color: 'Trắng, Bạc, Vàng ánh kim' },
+  Thổ: { nums: [5, 0], color: 'Vàng đất, Nâu, Đỏ đô' },
+};
+
+/**
+ * Tính Con Số May Mắn Hôm Nay theo Ngũ Hành Bản Mệnh (Hà Đồ) & Julian Day hôm nay.
+ */
+export function getDailyLuckyNumbers(
+  birthYear: number,
+  todaySolar: SolarDate = getTodaySolar(),
+): DailyLuckyNumbersResult {
+  const napAm = getYearNapAm(birthYear);
+  const haDo = HA_DO_BY_ELEMENT[napAm.element];
+  const jd = jdFromDate(todaySolar.day, todaySolar.month, todaySolar.year);
+
+  const [a, b] = haDo.nums;
+  const seed = (jd + birthYear * 7) % 10;
+  const p1 = `${a}${b}`;
+  const p2 = `${b}${(a + seed) % 10}`;
+  const p3 = `${(b + seed) % 10}${a}`;
+
+  return {
+    birthElement: napAm.element,
+    haDoBaseNumbers: haDo.nums,
+    luckyPairs: Array.from(new Set([p1, p2, p3])),
+    luckyColor: haDo.color,
+    note: `Theo Hà Đồ Lạc Thư, mệnh ${napAm.element} ứng với cặp số bản mệnh ${a} & ${b}, kết hợp khí ngày ${String(todaySolar.day).padStart(2, '0')}/${String(todaySolar.month).padStart(2, '0')}.`,
   };
 }

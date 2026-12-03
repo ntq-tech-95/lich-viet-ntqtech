@@ -251,3 +251,44 @@ export function getWesternZodiac(day: number, month: number): WesternZodiacSign 
   if (md >= 120 && md <= 218) return SIGNS[10];
   return SIGNS[11];
 }
+
+export interface DailyZodiacForecast {
+  loveScore: number; // 60..98
+  careerScore: number;
+  wealthScore: number;
+  healthScore: number;
+  dailyMessage: string;
+}
+
+const DAILY_MESSAGES: readonly string[] = [
+  'Năng lượng hôm nay rất sáng — thích hợp để chủ động kết nối, trình bày ý tưởng mới và hoàn tất việc quan trọng.',
+  'Hãy giữ nhịp độ điềm tĩnh, tập trung vào từng việc nhỏ chắc chắn thay vì ôm đồm quá nhiều mục tiêu cùng lúc.',
+  'Một cuộc trò chuyện chân thành hôm nay sẽ mở ra góc nhìn mới và giúp bạn tháo gỡ điều đang băn khoăn.',
+  'Vận tài lộc và công việc có tín hiệu khởi sắc; chú ý kiểm tra kỹ chi tiết giấy tờ trước khi chốt thỏa thuận.',
+  'Dành thêm thời gian chăm sóc bản thân và người thân yêu sẽ giúp bạn nạp lại năng lượng tích cực rất nhanh.',
+  'Trực giác hôm nay nhạy bén bất ngờ — hãy lắng nghe cảm nhận bên trong khi đứng trước lựa chọn quan trọng.',
+  'Ngày thuận lợi để học kỹ năng mới, sắp xếp lại kế hoạch tuần và chuẩn bị cho bước tiến dài hạn.',
+  'Giữ tâm thế cởi mở và linh hoạt trước thay đổi nhỏ trong lịch trình, bạn sẽ gặp được niềm vui bất ngờ cuối ngày.',
+];
+
+/**
+ * Dự báo 12 Cung Hoàng Đạo hàng ngày (ổn định theo ngày & cung, đổi mới mỗi ngày).
+ */
+export function getDailyZodiacForecast(
+  signId: string,
+  day: number,
+  month: number,
+  year: number,
+): DailyZodiacForecast {
+  const signIdx = Math.max(0, SIGNS.findIndex((s) => s.id === signId));
+  const seed = year * 372 + month * 31 + day + signIdx * 17;
+  const score = (offset: number) => 65 + ((seed * (offset + 3) + offset * 13) % 33);
+
+  return {
+    loveScore: score(1),
+    careerScore: score(2),
+    wealthScore: score(3),
+    healthScore: score(4),
+    dailyMessage: DAILY_MESSAGES[seed % DAILY_MESSAGES.length],
+  };
+}

@@ -14,6 +14,7 @@ import {
   type Gender,
   type GoodDayPurpose,
 } from '../core/lunar';
+import { TU_VI_14_MAIN_STARS } from '../data/tuviStars';
 import { useEscapeKey } from '../hooks/useEscapeKey';
 import { ZODIAC_CHIBI_SYMBOLS } from './VietnameseArt';
 
@@ -375,6 +376,34 @@ export function HoroscopeModal({
               </div>
             </div>
           </div>
+
+          {/* 5. Thư viện 14 Chính Tinh trong Tử Vi Đẩu Số */}
+          <details className="rounded-2xl border border-amber-200/80 bg-white p-3.5 dark:border-stone-800 dark:bg-stone-900/70">
+            <summary className="cursor-pointer text-xs font-bold uppercase tracking-wider text-red-800 dark:text-amber-300">
+              📚 Thư viện Tử Vi — Hệ thống 14 Chính Tinh (nhấn để xem)
+            </summary>
+            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {TU_VI_14_MAIN_STARS.map((star) => (
+                <div
+                  key={star.name}
+                  className="rounded-xl border border-stone-200/80 bg-stone-50/70 p-2.5 text-xs dark:border-stone-800 dark:bg-stone-800/40"
+                >
+                  <div className="flex items-center justify-between font-bold text-stone-900 dark:text-stone-100">
+                    <span>Sao {star.name}</span>
+                    <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] text-amber-900 dark:bg-amber-900/50 dark:text-amber-200">
+                      {star.element} · {star.group}
+                    </span>
+                  </div>
+                  <div className="mt-0.5 text-[11px] font-semibold text-red-700 dark:text-amber-300">
+                    {star.role}
+                  </div>
+                  <p className="mt-0.5 text-[11px] leading-relaxed text-stone-600 dark:text-stone-300">
+                    {star.meaning}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </details>
         </div>
 
         {/* Footer CTA */}

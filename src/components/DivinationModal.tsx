@@ -23,6 +23,8 @@ import {
   drawTarotSpread,
   drawXam,
   evaluateAgeCompatibility,
+  getDailyLuckyNumbers,
+  getDailyZodiacForecast,
   getWesternZodiac,
   lookupEyeTwitch,
   lookupSneeze,
@@ -127,6 +129,20 @@ export function DivinationModal({ currentYear, onClose }: DivinationModalProps) 
   const zodiac = useMemo(
     () => getWesternZodiac(safeBirthDay, birthMonth),
     [safeBirthDay, birthMonth],
+  );
+  const dailyZodiac = useMemo(() => {
+    const now = new Date();
+    return getDailyZodiacForecast(
+      zodiac.id,
+      now.getDate(),
+      now.getMonth() + 1,
+      now.getFullYear(),
+    );
+  }, [zodiac.id]);
+
+  const dailyLucky = useMemo(
+    () => getDailyLuckyNumbers(birthYear),
+    [birthYear],
   );
 
   // State Tarot
@@ -1129,6 +1145,41 @@ export function DivinationModal({ currentYear, onClose }: DivinationModalProps) 
                 </div>
               </div>
 
+              {/* Con số may mắn hôm nay (Hà Đồ Ngũ Hành) */}
+              <div className="rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50/70 to-amber-50/60 p-4 dark:border-emerald-900/50 dark:from-emerald-950/30 dark:to-stone-900">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="text-sm font-extrabold text-emerald-900 dark:text-emerald-200">
+                      🍀 Con Số May Mắn Hôm Nay (Tuổi {birthYear} · Mệnh {dailyLucky.birthElement})
+                    </div>
+                    <p className="mt-0.5 text-[11px] text-stone-600 dark:text-stone-300">
+                      {dailyLucky.note}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    {dailyLucky.haDoBaseNumbers.map((n) => (
+                      <span
+                        key={n}
+                        className="flex h-8 w-8 items-center justify-center rounded-xl bg-red-700 text-sm font-black text-white shadow-xs"
+                      >
+                        {n}
+                      </span>
+                    ))}
+                    {dailyLucky.luckyPairs.map((pair) => (
+                      <span
+                        key={pair}
+                        className="rounded-xl border border-emerald-300 bg-white px-2.5 py-1 text-xs font-extrabold text-emerald-800 dark:border-emerald-800 dark:bg-stone-900 dark:text-emerald-300"
+                      >
+                        {pair}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <div className="mt-2 text-[11px] text-stone-600 dark:text-stone-400">
+                  <strong>Màu sắc cát lợi hôm nay:</strong> {dailyLucky.luckyColor}
+                </div>
+              </div>
+
               {/* Bói Nháy Mắt & Hắt Xì Hơi theo 12 khung giờ */}
               <div className="rounded-2xl border border-amber-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900/70">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1293,6 +1344,37 @@ export function DivinationModal({ currentYear, onClose }: DivinationModalProps) 
                       <br />
                       <strong>Cung hợp nhất:</strong> {zodiac.compatibleSigns.join(', ')}
                     </p>
+                  </div>
+                </div>
+
+                {/* Dự báo Cung Hoàng Đạo hàng ngày */}
+                <div className="mt-4 rounded-2xl border border-amber-200/80 bg-white/90 p-3.5 text-xs dark:border-stone-800 dark:bg-stone-900/80">
+                  <div className="font-bold text-red-800 dark:text-amber-300">
+                    ✨ Dự báo {zodiac.name} Hôm Nay
+                  </div>
+                  <p className="mt-1 leading-relaxed text-stone-700 dark:text-stone-200">
+                    {dailyZodiac.dailyMessage}
+                  </p>
+                  <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {[
+                      { label: 'Tình duyên', val: dailyZodiac.loveScore },
+                      { label: 'Công việc', val: dailyZodiac.careerScore },
+                      { label: 'Tài chính', val: dailyZodiac.wealthScore },
+                      { label: 'Sức khỏe', val: dailyZodiac.healthScore },
+                    ].map((s) => (
+                      <div key={s.label} className="rounded-xl bg-amber-50/70 p-2 dark:bg-stone-800/60">
+                        <div className="flex justify-between text-[11px] font-bold">
+                          <span className="text-stone-600 dark:text-stone-300">{s.label}</span>
+                          <span className="text-red-700 dark:text-amber-300">{s.val}%</span>
+                        </div>
+                        <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-amber-200/70 dark:bg-stone-700">
+                          <div
+                            style={{ width: `${s.val}%` }}
+                            className="h-full rounded-full bg-gradient-to-r from-red-600 to-amber-500"
+                          />
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
