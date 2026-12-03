@@ -1,8 +1,10 @@
-import { CalendarCheck2, Sparkles, Star, X } from 'lucide-react';
+import { CalendarCheck2, Compass, Sparkles, Star, User, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import {
   formatLunarMonthName,
   getDaysInSolarMonth,
+  getYearCanChi,
+  getYearNapAm,
   type SolarDate,
 } from '../core/lunar';
 import { findGoodDays, type GoodDayPurpose } from '../core/lunar/goodDays';
@@ -12,14 +14,16 @@ interface GoodDayFinderModalProps {
   todaySolar: SolarDate;
   viewMonth: number;
   viewYear: number;
+  initialBirthYear?: number | null;
+  initialPurpose?: GoodDayPurpose;
   onSelectDate: (solar: SolarDate) => void;
   onClose: () => void;
 }
 
 const PURPOSES: { id: GoodDayPurpose; label: string }[] = [
   { id: 'all', label: 'Tất cả việc tốt' },
+  { id: 'xuat-hanh', label: 'Xuất hành / Đi xa' },
   { id: 'khai-truong', label: 'Khai trương / Cầu tài' },
-  { id: 'xuat-hanh', label: 'Xuất hành / Giao dịch' },
   { id: 'cuoi-hoi', label: 'Cưới hỏi' },
   { id: 'dong-tho', label: 'Động thổ / Sửa nhà' },
 ];
@@ -30,40 +34,57 @@ export function GoodDayFinderModal({
   todaySolar,
   viewMonth,
   viewYear,
+  initialBirthYear = null,
+  initialPurpose = 'all',
   onSelectDate,
   onClose,
 }: GoodDayFinderModalProps) {
   useEscapeKey(onClose);
 
-  const [purpose, setPurpose] = useState<GoodDayPurpose>('all');
+  const [purpose, setPurpose] = useState<GoodDayPurpose>(initialPurpose);
   const [range, setRange] = useState<RangeMode>('view-month');
+  const [birthYear, setBirthYear] = useState<number | ''>(initialBirthYear ?? '');
+
+  const parsedBirthYear = typeof birthYear === 'number' ? birthYear : undefined;
+  const ageMeta = useMemo(() => {
+    if (!parsedBirthYear) return null;
+    return {
+      canChi: getYearCanChi(parsedBirthYear).label,
+      napAm: getYearNapAm(parsedBirthYear),
+    };
+  }, [parsedBirthYear]);
 
   const results = useMemo(() => {
     if (range === 'view-month') {
       const days = getDaysInSolarMonth(viewMonth, viewYear);
-      return findGoodDays({ day: 1, month: viewMonth, year: viewYear }, days, purpose);
+      return findGoodDays(
+        { day: 1, month: viewMonth, year: viewYear },
+        days,
+        purpose,
+        parsedBirthYear,
+      );
     }
     const days = range === 'next-30' ? 30 : 90;
-    return findGoodDays(todaySolar, days, purpose);
-  }, [purpose, range, todaySolar, viewMonth, viewYear]);
+    return findGoodDays(todaySolar, days, purpose, parsedBirthYear);
+  }, [purpose, range, todaySolar, viewMonth, viewYear, parsedBirthYear]);
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Tra cứu ngày tốt Hoàng Đạo"
+      aria-label="Tra cứu ngày tốt và xuất hành theo tuổi"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
       onClick={onClose}
     >
       <div
-        className="flex max-h-[88vh] w-full max-w-xl flex-col rounded-3xl border border-amber-200 bg-white p-5 shadow-xl dark:border-stone-800 dark:bg-stone-900"
+        className="flex max-h-[88vh] w-full max-w-2xl flex-col rounded-3xl border border-amber-200 bg-white p-5 shadow-xl dark:border-stone-800 dark:bg-stone-900"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <CalendarCheck2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
             <h2 className="text-lg font-bold text-stone-900 dark:text-stone-100">
-              Tra cứu Ngày Tốt (Hoàng Đạo)
+              Xem Ngày Đẹp & Xuất Hành theo Tuổi
             </h2>
           </div>
           <button
@@ -77,11 +98,41 @@ export function GoodDayFinderModal({
         </div>
 
         <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
-          Tự động lọc ngày Hoàng Đạo, Trực tốt phù hợp mục đích và tránh ngày Nguyệt Kỵ (5, 14, 23), Tam Nương.
+          Lọc ngày Hoàng Đạo, Trực tốt, cung xuất hành Lý Thuần Phong; khi chọn năm sinh sẽ tự loại ngày Xung/Hại tuổi & Ngũ Hành khắc bản mệnh.
         </p>
 
+        {/* Bộ lọc theo Năm sinh */}
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-200/80 bg-amber-50/50 px-3 py-2 text-xs dark:border-stone-800 dark:bg-stone-800/50">
+          <div className="flex items-center gap-2">
+            <User className="h-4 w-4 text-red-700 dark:text-amber-400" />
+            <span className="font-semibold text-stone-700 dark:text-stone-200">
+              Lọc hợp tuổi (năm sinh):
+            </span>
+            <select
+              aria-label="Chọn năm sinh để lọc ngày hợp tuổi"
+              value={birthYear}
+              onChange={(e) =>
+                setBirthYear(e.target.value ? Number(e.target.value) : '')
+              }
+              className="rounded-xl border border-amber-200 bg-white px-2.5 py-1 text-xs font-bold text-stone-900 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
+            >
+              <option value="">Tất cả các tuổi</option>
+              {Array.from({ length: 111 }, (_, i) => 2030 - i).map((y) => (
+                <option key={y} value={y}>
+                  {y} ({getYearCanChi(y).label})
+                </option>
+              ))}
+            </select>
+          </div>
+          {ageMeta && (
+            <span className="font-semibold text-red-800 dark:text-amber-300">
+              {ageMeta.canChi} · {ageMeta.napAm.name} ({ageMeta.napAm.element})
+            </span>
+          )}
+        </div>
+
         {/* Bộ lọc mục đích & khoảng thời gian */}
-        <div className="mt-3 space-y-2.5">
+        <div className="mt-2.5 space-y-2.5">
           <div className="flex flex-wrap gap-1.5">
             {PURPOSES.map((p) => (
               <button
@@ -99,7 +150,7 @@ export function GoodDayFinderModal({
             ))}
           </div>
 
-          <div className="flex items-center justify-between gap-2 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex gap-1.5">
               {(
                 [
@@ -123,7 +174,7 @@ export function GoodDayFinderModal({
               ))}
             </div>
             <span className="font-semibold text-stone-500 dark:text-stone-400">
-              Tìm thấy {results.length} ngày
+              Tìm thấy {results.length} ngày đẹp
             </span>
           </div>
         </div>
@@ -132,10 +183,10 @@ export function GoodDayFinderModal({
         <ul className="mt-3 flex-1 space-y-2 overflow-y-auto pr-1">
           {results.length === 0 ? (
             <li className="rounded-2xl border border-stone-200 bg-stone-50 p-4 text-center text-xs text-stone-500 dark:border-stone-800 dark:bg-stone-800/40 dark:text-stone-400">
-              Không tìm thấy ngày tốt phù hợp trong khoảng này. Hãy thử mở rộng sang 30 hoặc 90 ngày tới.
+              Không tìm thấy ngày đẹp hợp tuổi trong khoảng này. Hãy mở rộng sang 30 hoặc 90 ngày tới.
             </li>
           ) : (
-            results.map(({ info, score, reasons }) => (
+            results.map(({ info, score, reasons, departure }) => (
               <li key={info.lunar.jd}>
                 <button
                   type="button"
@@ -145,7 +196,7 @@ export function GoodDayFinderModal({
                   }}
                   className="flex w-full items-center justify-between gap-3 rounded-2xl border border-amber-200/70 bg-amber-50/40 p-3 text-left transition hover:border-emerald-400 hover:bg-emerald-50/50 dark:border-stone-800 dark:bg-stone-800/40 dark:hover:border-emerald-700"
                 >
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="tabular-nums text-sm font-bold text-stone-900 dark:text-stone-100">
                         {info.weekdayName},{' '}
@@ -161,9 +212,20 @@ export function GoodDayFinderModal({
                     <div className="mt-0.5 text-xs font-medium text-red-700 dark:text-amber-300">
                       Âm lịch: {info.lunar.day}{' '}
                       {formatLunarMonthName(info.lunar.month, info.lunar.isLeapMonth)} · Ngày{' '}
-                      {info.astrology.dayCanChi.label}
+                      {info.astrology.dayCanChi.label} ({info.astrology.nguHanh})
                     </div>
-                    <div className="mt-1 flex flex-wrap gap-1.5 text-[11px] text-stone-600 dark:text-stone-400">
+                    {purpose === 'xuat-hanh' && (
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-emerald-800 dark:text-emerald-300">
+                        <span className="inline-flex items-center gap-1 font-semibold">
+                          <Compass className="h-3 w-3" />
+                          Hỷ Thần: {info.astrology.hyThan} · Tài Thần: {info.astrology.taiThan}
+                        </span>
+                        <span className="text-stone-500 dark:text-stone-400">
+                          ({departure.name}: {departure.meaning})
+                        </span>
+                      </div>
+                    )}
+                    <div className="mt-1.5 flex flex-wrap gap-1.5 text-[11px] text-stone-600 dark:text-stone-400">
                       {reasons.map((r) => (
                         <span
                           key={r}

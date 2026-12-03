@@ -15,6 +15,7 @@ import {
 import { useRef, useState } from 'react';
 import {
   formatLunarMonthName,
+  getLyThuanPhongDeparture,
   type FullDayInfo,
   type PersonalEvent,
 } from '../core/lunar';
@@ -102,6 +103,7 @@ export function DayDetailCard({
   };
 
   const currentChiIdx = Math.floor(((currentHour + 1) % 24) / 2);
+  const departureInfo = getLyThuanPhongDeparture(lunar.month, lunar.day);
 
   const yearZodiacSymbol = ZODIAC_CHIBI_SYMBOLS[astrology.yearCanChi.chiIndex];
   const dayZodiacSymbol = ZODIAC_CHIBI_SYMBOLS[astrology.dayCanChi.chiIndex];
@@ -431,6 +433,18 @@ export function DayDetailCard({
                 <div>
                   <span className="font-semibold text-amber-700 dark:text-amber-300">Tài thần:</span>{' '}
                   {astrology.taiThan}
+                </div>
+                <div>
+                  <span className="font-semibold text-stone-700 dark:text-stone-200">Lý Thuần Phong:</span>{' '}
+                  <span
+                    className={
+                      departureInfo.isGood
+                        ? 'font-semibold text-emerald-700 dark:text-emerald-400'
+                        : 'font-semibold text-rose-700 dark:text-rose-400'
+                    }
+                  >
+                    {departureInfo.name} ({departureInfo.isGood ? 'Tốt' : 'Xấu'})
+                  </span>
                 </div>
               </div>
             </div>

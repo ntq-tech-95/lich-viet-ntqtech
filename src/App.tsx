@@ -6,6 +6,7 @@ import { EventsManagerModal } from './components/EventsManagerModal';
 import { GoodDayFinderModal } from './components/GoodDayFinderModal';
 import { Header } from './components/Header';
 import { HolidayListModal } from './components/HolidayListModal';
+import { HoroscopeModal } from './components/HoroscopeModal';
 import { InstallAppModal } from './components/InstallAppModal';
 import { MonthCalendar } from './components/MonthCalendar';
 import { MonthHighlightsCard } from './components/MonthHighlightsCard';
@@ -16,6 +17,7 @@ import {
   formatLunarMonthName,
   getFullDayInfo,
   getNextTetCountdown,
+  type GoodDayPurpose,
   type PersonalEvent,
   type SolarDate,
 } from './core/lunar';
@@ -50,7 +52,10 @@ export function App() {
   const [viewYear, setViewYear] = useState<number>(todaySolar.year);
 
   const [showConverter, setShowConverter] = useState(false);
+  const [showHoroscope, setShowHoroscope] = useState(false);
   const [showGoodDays, setShowGoodDays] = useState(false);
+  const [goodDayBirthYear, setGoodDayBirthYear] = useState<number | null>(null);
+  const [goodDayPurpose, setGoodDayPurpose] = useState<GoodDayPurpose>('all');
   const [showPrayers, setShowPrayers] = useState(false);
   const [showEventsManager, setShowEventsManager] = useState(false);
   const [showHolidays, setShowHolidays] = useState(false);
@@ -178,7 +183,12 @@ export function App() {
         onToggleTheme={toggleTheme}
         onGoToday={handleGoToday}
         onOpenConverter={() => setShowConverter(true)}
-        onOpenGoodDays={() => setShowGoodDays(true)}
+        onOpenHoroscope={() => setShowHoroscope(true)}
+        onOpenGoodDays={() => {
+          setGoodDayBirthYear(null);
+          setGoodDayPurpose('all');
+          setShowGoodDays(true);
+        }}
         onOpenPrayers={() => setShowPrayers(true)}
         onOpenEventsManager={() => setShowEventsManager(true)}
         onOpenHolidays={() => setShowHolidays(true)}
@@ -264,11 +274,25 @@ export function App() {
         />
       )}
 
+      {showHoroscope && (
+        <HoroscopeModal
+          defaultTargetYear={viewYear}
+          onOpenGoodDaysForAge={(birthYear, purpose = 'all') => {
+            setGoodDayBirthYear(birthYear);
+            setGoodDayPurpose(purpose);
+            setShowGoodDays(true);
+          }}
+          onClose={() => setShowHoroscope(false)}
+        />
+      )}
+
       {showGoodDays && (
         <GoodDayFinderModal
           todaySolar={todaySolar}
           viewMonth={viewMonth}
           viewYear={viewYear}
+          initialBirthYear={goodDayBirthYear}
+          initialPurpose={goodDayPurpose}
           onSelectDate={handleSelectDate}
           onClose={() => setShowGoodDays(false)}
         />

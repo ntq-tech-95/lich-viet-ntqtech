@@ -17,6 +17,7 @@ export * from './constants';
 export * from './calendar';
 export * from './astrology';
 export * from './holidays';
+export * from './horoscope';
 export * from './goodDays';
 
 export function getWeekdayIndex(jd: number): number {
