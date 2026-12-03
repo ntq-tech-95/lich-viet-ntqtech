@@ -41,13 +41,14 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
       - run: npm ci
       - run: npm run cap:sync
       - name: Build Debug APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug || (sleep 15 && ./gradlew assembleDebug)
           mkdir -p ../release
           VERSION=$(node -p "require('../package.json').version")
           cp app/build/outputs/apk/debug/app-debug.apk "../release/Lich-Viet-NTQTECH-${VERSION}.apk"
