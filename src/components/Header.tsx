@@ -8,6 +8,7 @@ import {
   Download,
   Moon,
   Plus,
+  RefreshCw,
   Sparkles,
   Stars,
   Sun,
@@ -27,6 +28,7 @@ interface HeaderProps {
   onOpenEventsManager: () => void;
   onOpenHolidays: () => void;
   onOpenNotifications: () => void;
+  onOpenCheckUpdate: () => void;
   onOpenInstallApp?: () => void;
   onOpenAddEvent: () => void;
   eventsCount: number;
@@ -50,6 +52,7 @@ export function Header({
   onOpenEventsManager,
   onOpenHolidays,
   onOpenNotifications,
+  onOpenCheckUpdate,
   onOpenInstallApp,
   onOpenAddEvent,
   eventsCount,
@@ -184,6 +187,17 @@ export function Header({
               }`}
             />
             <span className="hidden md:inline">Nhắc lịch</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenCheckUpdate}
+            aria-label="Kiểm tra cập nhật"
+            title="Kiểm tra và tự động cập nhật phiên bản mới"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-white px-2.5 py-1.5 text-sm font-semibold text-stone-700 shadow-2xs transition hover:border-emerald-400 hover:bg-emerald-50/60 active:scale-[0.98] dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:border-emerald-700 dark:hover:bg-stone-800"
+          >
+            <RefreshCw className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+            <span className="hidden 2xl:inline">Cập nhật</span>
           </button>
 
           {onOpenInstallApp && (

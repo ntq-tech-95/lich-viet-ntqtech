@@ -13,6 +13,7 @@ import { MonthCalendar } from './components/MonthCalendar';
 import { MonthHighlightsCard } from './components/MonthHighlightsCard';
 import { NotificationModal } from './components/NotificationModal';
 import { PrayersModal } from './components/PrayersModal';
+import { UpdateModal } from './components/UpdateModal';
 import {
   convertSolar2Lunar,
   formatLunarMonthName,
@@ -33,6 +34,7 @@ import {
   syncLocalNotifications,
   type NotificationSettings,
 } from './services/notifications';
+import { APP_VERSION } from './services/updater';
 
 export function App() {
   const { theme, toggleTheme } = useTheme();
@@ -65,6 +67,7 @@ export function App() {
   const [editingEvent, setEditingEvent] = useState<PersonalEvent | null>(null);
   const [showNotifications, setShowNotifications] = useState(false);
   const [showInstallApp, setShowInstallApp] = useState(false);
+  const [showUpdateModal, setShowUpdateModal] = useState(false);
 
   const [notificationSettings, setNotificationSettings] =
     useState<NotificationSettings>(loadNotificationSettings);
@@ -196,6 +199,7 @@ export function App() {
         onOpenEventsManager={() => setShowEventsManager(true)}
         onOpenHolidays={() => setShowHolidays(true)}
         onOpenNotifications={() => setShowNotifications(true)}
+        onOpenCheckUpdate={() => setShowUpdateModal(true)}
         onOpenInstallApp={!isInstalled ? () => setShowInstallApp(true) : undefined}
         onOpenAddEvent={() => {
           setEditingEvent(null);
@@ -266,7 +270,14 @@ export function App() {
       </main>
 
       <footer className="border-t border-amber-200/70 py-5 text-center text-xs text-stone-600 dark:border-amber-900/30 dark:text-stone-400">
-        Phát triển bởi <span className="font-bold text-red-800 dark:text-amber-300">NTQ TECH</span> · Lịch Việt — Âm Lịch Việt Nam
+        Phát triển bởi <span className="font-bold text-red-800 dark:text-amber-300">NTQ TECH</span> · Lịch Việt v{APP_VERSION} ·{' '}
+        <button
+          type="button"
+          onClick={() => setShowUpdateModal(true)}
+          className="font-semibold text-emerald-700 underline-offset-2 hover:underline dark:text-emerald-400"
+        >
+          Kiểm tra cập nhật
+        </button>
       </footer>
 
       {showConverter && (
@@ -371,6 +382,10 @@ export function App() {
           onPromptInstall={promptInstall}
           onClose={() => setShowInstallApp(false)}
         />
+      )}
+
+      {showUpdateModal && (
+        <UpdateModal onClose={() => setShowUpdateModal(false)} />
       )}
     </div>
   );
