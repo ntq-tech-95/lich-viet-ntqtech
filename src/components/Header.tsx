@@ -9,6 +9,7 @@ import {
   Moon,
   Plus,
   Sparkles,
+  Stars,
   Sun,
 } from 'lucide-react';
 import { getYearCanChi, type SolarDate } from '../core/lunar';
@@ -20,6 +21,7 @@ interface HeaderProps {
   onGoToday: () => void;
   onOpenConverter: () => void;
   onOpenHoroscope: () => void;
+  onOpenDivination: () => void;
   onOpenGoodDays: () => void;
   onOpenPrayers: () => void;
   onOpenEventsManager: () => void;
@@ -42,6 +44,7 @@ export function Header({
   onGoToday,
   onOpenConverter,
   onOpenHoroscope,
+  onOpenDivination,
   onOpenGoodDays,
   onOpenPrayers,
   onOpenEventsManager,
@@ -109,6 +112,16 @@ export function Header({
           >
             <Compass className="h-4 w-4 text-red-700 dark:text-amber-400" />
             <span className="hidden sm:inline">Tử Vi</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenDivination}
+            title="Góc Huyền Học: Thần Số Học, Tarot, Kinh Dịch, Cung Hoàng Đạo, Hợp Tuổi"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-white px-2.5 py-1.5 text-sm font-semibold text-stone-700 shadow-2xs transition hover:border-purple-300 hover:bg-purple-50/60 hover:text-purple-800 active:scale-[0.98] dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:border-amber-700 dark:hover:bg-stone-800"
+          >
+            <Stars className="h-4 w-4 text-purple-600 dark:text-amber-400" />
+            <span className="hidden md:inline">Huyền học</span>
           </button>
 
           <button

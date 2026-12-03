@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { DateConverterModal } from './components/DateConverterModal';
 import { DayDetailCard } from './components/DayDetailCard';
+import { DivinationModal } from './components/DivinationModal';
 import { EventModal } from './components/EventModal';
 import { EventsManagerModal } from './components/EventsManagerModal';
 import { GoodDayFinderModal } from './components/GoodDayFinderModal';
@@ -53,6 +54,7 @@ export function App() {
 
   const [showConverter, setShowConverter] = useState(false);
   const [showHoroscope, setShowHoroscope] = useState(false);
+  const [showDivination, setShowDivination] = useState(false);
   const [showGoodDays, setShowGoodDays] = useState(false);
   const [goodDayBirthYear, setGoodDayBirthYear] = useState<number | null>(null);
   const [goodDayPurpose, setGoodDayPurpose] = useState<GoodDayPurpose>('all');
@@ -184,6 +186,7 @@ export function App() {
         onGoToday={handleGoToday}
         onOpenConverter={() => setShowConverter(true)}
         onOpenHoroscope={() => setShowHoroscope(true)}
+        onOpenDivination={() => setShowDivination(true)}
         onOpenGoodDays={() => {
           setGoodDayBirthYear(null);
           setGoodDayPurpose('all');
@@ -283,6 +286,13 @@ export function App() {
             setShowGoodDays(true);
           }}
           onClose={() => setShowHoroscope(false)}
+        />
+      )}
+
+      {showDivination && (
+        <DivinationModal
+          currentYear={todaySolar.year}
+          onClose={() => setShowDivination(false)}
         />
       )}
 
