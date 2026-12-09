@@ -135,11 +135,11 @@ export function DesktopWidgetView() {
           </div>
         </div>
 
-        {/* Thời tiết hiện tại */}
+        {/* Thời tiết hiện tại kèm biểu tượng địa danh nơi ở */}
         {weather && (
-          <div className="relative mt-2.5 flex items-center justify-between rounded-xl bg-black/25 px-2.5 py-1.5 text-[11px] font-semibold text-amber-100">
+          <div className="relative mt-2.5 flex items-center justify-between gap-2 rounded-xl bg-black/25 px-2.5 py-1.5 text-[11px] font-semibold text-amber-100">
             <span className="truncate">
-              {weather.icon} {weather.temp}°C · {weather.cityName}
+              {weather.icon} {weather.temp}°C · {weather.cityIcon ?? '🏡'} {weather.cityName}
             </span>
             <span className="shrink-0 text-[10px] text-amber-200/90">
               {weather.description}

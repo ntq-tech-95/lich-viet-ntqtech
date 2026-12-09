@@ -1,8 +1,24 @@
+import { Capacitor, registerPlugin } from '@capacitor/core';
+
+interface WidgetSyncNativePlugin {
+  syncWeather(options: {
+    cityName: string;
+    cityIcon: string;
+    lat: number;
+    lon: number;
+    weatherText: string;
+  }): Promise<void>;
+}
+
+const WidgetSync = registerPlugin<WidgetSyncNativePlugin>('WidgetSync');
+
 export interface VietnamCity {
   id: string;
   name: string;
   lat: number;
   lon: number;
+  landmarkIcon?: string;
+  landmarkLabel?: string;
 }
 
 export interface DailyForecastItem {
@@ -17,6 +33,8 @@ export interface DailyForecastItem {
 
 export interface WeatherData {
   cityName: string;
+  cityIcon: string;
+  cityLandmark: string;
   lat: number;
   lon: number;
   temp: number;
@@ -33,22 +51,55 @@ export interface WeatherData {
 }
 
 export const VIETNAM_CITIES: VietnamCity[] = [
-  { id: 'hanoi', name: 'Hà Nội', lat: 21.0285, lon: 105.8542 },
-  { id: 'hcm', name: 'TP. Hồ Chí Minh', lat: 10.8231, lon: 106.6297 },
-  { id: 'danang', name: 'Đà Nẵng', lat: 16.0544, lon: 108.2022 },
-  { id: 'haiphong', name: 'Hải Phòng', lat: 20.8449, lon: 106.6881 },
-  { id: 'cantho', name: 'Cần Thơ', lat: 10.0452, lon: 105.7469 },
-  { id: 'hue', name: 'Huế', lat: 16.4637, lon: 107.5909 },
-  { id: 'nhatrang', name: 'Nha Trang', lat: 12.2388, lon: 109.1967 },
-  { id: 'dalat', name: 'Đà Lạt', lat: 11.9404, lon: 108.4583 },
-  { id: 'vungtau', name: 'Vũng Tàu', lat: 10.346, lon: 107.0843 },
-  { id: 'quynhon', name: 'Quy Nhơn', lat: 13.783, lon: 109.2197 },
-  { id: 'vinh', name: 'Vinh', lat: 18.6796, lon: 105.6813 },
-  { id: 'thanhhoa', name: 'Thanh Hóa', lat: 19.8067, lon: 105.7852 },
-  { id: 'halong', name: 'Hạ Long', lat: 20.9599, lon: 107.0425 },
-  { id: 'bmt', name: 'Buôn Ma Thuột', lat: 12.6667, lon: 108.05 },
-  { id: 'phuquoc', name: 'Phú Quốc', lat: 10.2899, lon: 103.984 },
+  { id: 'hanoi', name: 'Hà Nội', lat: 21.0285, lon: 105.8542, landmarkIcon: '🏛️', landmarkLabel: 'Thủ đô Ngàn năm Văn hiến' },
+  { id: 'hcm', name: 'TP. Hồ Chí Minh', lat: 10.8231, lon: 106.6297, landmarkIcon: '🏙️', landmarkLabel: 'Sài Gòn năng động' },
+  { id: 'danang', name: 'Đà Nẵng', lat: 16.0544, lon: 108.2022, landmarkIcon: '🌉', landmarkLabel: 'Thành phố Cầu Rồng' },
+  { id: 'haiphong', name: 'Hải Phòng', lat: 20.8449, lon: 106.6881, landmarkIcon: '⚓', landmarkLabel: 'Thành phố Hoa Phượng Đỏ' },
+  { id: 'cantho', name: 'Cần Thơ', lat: 10.0452, lon: 105.7469, landmarkIcon: '🛶', landmarkLabel: 'Tây Đô sông nước' },
+  { id: 'hue', name: 'Huế', lat: 16.4637, lon: 107.5909, landmarkIcon: '🏯', landmarkLabel: 'Cố đô Kinh thành' },
+  { id: 'nhatrang', name: 'Nha Trang', lat: 12.2388, lon: 109.1967, landmarkIcon: '🏖️', landmarkLabel: 'Vịnh biển xanh' },
+  { id: 'dalat', name: 'Đà Lạt', lat: 11.9404, lon: 108.4583, landmarkIcon: '🌲', landmarkLabel: 'Thành phố Ngàn thông' },
+  { id: 'vungtau', name: 'Vũng Tàu', lat: 10.346, lon: 107.0843, landmarkIcon: '🌊', landmarkLabel: 'Phố biển phương Nam' },
+  { id: 'quynhon', name: 'Quy Nhơn', lat: 13.783, lon: 109.2197, landmarkIcon: '⛵', landmarkLabel: 'Xứ Nẫu biển nắng' },
+  { id: 'vinh', name: 'Vinh', lat: 18.6796, lon: 105.6813, landmarkIcon: '🪷', landmarkLabel: 'Xứ Nghệ Làng Sen' },
+  { id: 'thanhhoa', name: 'Thanh Hóa', lat: 19.8067, lon: 105.7852, landmarkIcon: '🌾', landmarkLabel: 'Xứ Thanh sông Mã' },
+  { id: 'halong', name: 'Hạ Long', lat: 20.9599, lon: 107.0425, landmarkIcon: '⛰️', landmarkLabel: 'Kỳ quan Vịnh Hạ Long' },
+  { id: 'bmt', name: 'Buôn Ma Thuột', lat: 12.6667, lon: 108.05, landmarkIcon: '☕', landmarkLabel: 'Thủ phủ Cà phê Tây Nguyên' },
+  { id: 'phuquoc', name: 'Phú Quốc', lat: 10.2899, lon: 103.984, landmarkIcon: '🏝️', landmarkLabel: 'Đảo Ngọc phương Nam' },
 ];
+
+/**
+ * Gợi ý biểu tượng & mô tả đặc trưng vùng miền Việt Nam theo tên tỉnh/thành phố.
+ */
+export function resolveCityLandmark(cityName: string): { icon: string; label: string } {
+  const norm = cityName
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
+  for (const c of VIETNAM_CITIES) {
+    const cNorm = c.name
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+    if (norm.includes(cNorm) || (c.id === 'hcm' && (norm.includes('ho chi minh') || norm.includes('saigon')))) {
+      return {
+        icon: c.landmarkIcon ?? '🇻🇳',
+        label: c.landmarkLabel ?? 'Việt Nam',
+      };
+    }
+  }
+  if (norm.includes('sapa') || norm.includes('lao cai') || norm.includes('ha giang') || norm.includes('son la') || norm.includes('dien bien')) {
+    return { icon: '🏔️', label: 'Vùng núi Tây Bắc' };
+  }
+  if (norm.includes('ninh binh') || norm.includes('nam dinh') || norm.includes('thai binh') || norm.includes('hai duong') || norm.includes('bac ninh')) {
+    return { icon: '🌾', label: 'Đồng bằng Bắc Bộ' };
+  }
+  if (norm.includes('binh duong') || norm.includes('dong nai') || norm.includes('long an') || norm.includes('tien giang') || norm.includes('an giang')) {
+    return { icon: '🌴', label: 'Miền Nam trù phú' };
+  }
+  return { icon: '🏡', label: 'Quê hương Việt Nam' };
+}
 
 const CITY_STORAGE_KEY = 'lich-viet-weather-city-v1';
 const CACHE_STORAGE_KEY = 'lich-viet-weather-cache-v1';
@@ -164,8 +215,11 @@ export async function fetchVietnamWeather(city: VietnamCity): Promise<WeatherDat
     };
   });
 
+  const landmark = resolveCityLandmark(city.name);
   const data: WeatherData = {
     cityName: city.name,
+    cityIcon: city.landmarkIcon ?? landmark.icon,
+    cityLandmark: city.landmarkLabel ?? landmark.label,
     lat: city.lat,
     lon: city.lon,
     temp: Math.round(json.current.temperature_2m),
@@ -182,6 +236,21 @@ export async function fetchVietnamWeather(city: VietnamCity): Promise<WeatherDat
   };
 
   saveCachedWeather(data);
+
+  // Đồng bộ thẳng sang Android Home Screen Widget (nếu đang chạy app Android)
+  if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android') {
+    const weatherText = `${data.icon} ${data.temp}°C · ${data.description} · ${data.cityIcon} ${data.cityName}`;
+    WidgetSync.syncWeather({
+      cityName: data.cityName,
+      cityIcon: data.cityIcon,
+      lat: data.lat,
+      lon: data.lon,
+      weatherText,
+    }).catch(() => {
+      // Bỏ qua nếu thiết bị chưa thêm widget
+    });
+  }
+
   return data;
 }
 

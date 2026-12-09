@@ -5,9 +5,12 @@
     android:layout_height="match_parent"
     android:background="@drawable/widget_bg_lacquer"
     android:orientation="vertical"
-    android:padding="12dp">
+    android:paddingLeft="11dp"
+    android:paddingTop="8dp"
+    android:paddingRight="11dp"
+    android:paddingBottom="9dp">
 
-    <!-- Dòng tiêu đề: Tháng năm Dương + Hoàng Đạo -->
+    <!-- Dòng 1: Tiêu đề tháng năm Dương + Hoàng Đạo -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -23,7 +26,7 @@
             android:maxLines="1"
             android:text="🏮 LỊCH VIỆT · THÁNG 12 / 2026"
             android:textColor="#FEF3C7"
-            android:textSize="11sp"
+            android:textSize="10.5sp"
             android:textStyle="bold" />
 
         <TextView
@@ -31,21 +34,21 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/widget_lunar_pill"
-            android:paddingLeft="8dp"
-            android:paddingTop="2dp"
-            android:paddingRight="8dp"
-            android:paddingBottom="2dp"
+            android:paddingLeft="7dp"
+            android:paddingTop="1.5dp"
+            android:paddingRight="7dp"
+            android:paddingBottom="1.5dp"
             android:text="✨ Hoàng Đạo"
             android:textColor="#FFFFFF"
-            android:textSize="10sp"
+            android:textSize="9.5sp"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Thân giữa: Dương lịch trái + Âm lịch phải -->
+    <!-- Dòng 2: Dương lịch trái + Âm lịch phải (gọn gàng để dành chỗ cho Thời tiết & Tục ngữ) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="4dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -62,7 +65,7 @@
                 android:includeFontPadding="false"
                 android:text="09"
                 android:textColor="#FFFFFF"
-                android:textSize="40sp"
+                android:textSize="32sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -71,7 +74,7 @@
                 android:layout_height="wrap_content"
                 android:text="Thứ Tư"
                 android:textColor="#FDE68A"
-                android:textSize="13sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -81,10 +84,10 @@
             android:background="@drawable/widget_lunar_pill"
             android:gravity="end"
             android:orientation="vertical"
-            android:paddingLeft="10dp"
-            android:paddingTop="6dp"
-            android:paddingRight="10dp"
-            android:paddingBottom="6dp">
+            android:paddingLeft="9dp"
+            android:paddingTop="4dp"
+            android:paddingRight="9dp"
+            android:paddingBottom="4dp">
 
             <TextView
                 android:id="@+id/widget_lunar_day"
@@ -92,7 +95,7 @@
                 android:layout_height="wrap_content"
                 android:text="🌑 1 ÂL"
                 android:textColor="#FFFFFF"
-                android:textSize="16sp"
+                android:textSize="14sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -101,7 +104,7 @@
                 android:layout_height="wrap_content"
                 android:text="Tháng Một"
                 android:textColor="#FEF3C7"
-                android:textSize="11sp"
+                android:textSize="10.5sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -110,45 +113,46 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="🐴 Bính Ngọ · Ngày Giáp Tý"
+                android:text="🐴 Bính Ngọ · Đinh Tỵ"
                 android:textColor="#FDE68A"
-                android:textSize="10sp" />
+                android:textSize="9.5sp" />
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Dòng thời tiết gọn -->
+    <!-- Dòng 3: Thời tiết trực tiếp + Biểu tượng vùng miền (chạm vào để làm mới ngay) -->
     <TextView
         android:id="@+id/widget_weather"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="5dp"
         android:background="@drawable/widget_lunar_pill"
         android:ellipsize="end"
         android:maxLines="1"
-        android:paddingLeft="10dp"
-        android:paddingTop="4dp"
-        android:paddingRight="10dp"
-        android:paddingBottom="4dp"
-        android:text="🌤️ Đang cập nhật thời tiết..."
+        android:paddingLeft="9dp"
+        android:paddingTop="3.5dp"
+        android:paddingRight="9dp"
+        android:paddingBottom="3.5dp"
+        android:text="🌤️ Đang tải thời tiết khu vực..."
         android:textColor="#FEF3C7"
-        android:textSize="11sp"
+        android:textSize="10.5sp"
         android:textStyle="bold" />
 
-    <!-- Chân thẻ: Câu Tục ngữ / Thành ngữ Việt Nam -->
+    <!-- Dòng 4: Câu Ca dao / Tục ngữ Việt Nam mỗi ngày (luôn hiện đầy đủ, không bị cắt) -->
     <TextView
         android:id="@+id/widget_proverb"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="5dp"
         android:background="@drawable/widget_quote_bg"
         android:ellipsize="end"
+        android:gravity="center_vertical"
         android:maxLines="2"
-        android:paddingLeft="10dp"
-        android:paddingTop="6dp"
-        android:paddingRight="10dp"
-        android:paddingBottom="6dp"
+        android:paddingLeft="9dp"
+        android:paddingTop="5dp"
+        android:paddingRight="9dp"
+        android:paddingBottom="5dp"
         android:text="🪷 Có công mài sắt, có ngày nên kim."
         android:textColor="#7F1D1D"
-        android:textSize="11sp"
+        android:textSize="10.5sp"
         android:textStyle="italic|bold" />
 </LinearLayout>

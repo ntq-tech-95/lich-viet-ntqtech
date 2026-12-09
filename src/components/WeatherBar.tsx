@@ -111,6 +111,11 @@ export function WeatherBar() {
                 <span className="text-xs font-semibold text-red-800 dark:text-amber-300">
                   {weather?.description ?? 'Đang tải thời tiết...'}
                 </span>
+                {weather && (
+                  <span className="hidden rounded-full bg-amber-100/80 px-2 py-0.5 text-[10px] font-bold text-amber-900 sm:inline-flex dark:bg-amber-950/60 dark:text-amber-200">
+                    {weather.cityIcon} {weather.cityLandmark}
+                  </span>
+                )}
               </div>
               {weather && (
                 <div className="flex flex-wrap items-center gap-2.5 text-[11px] text-stone-500 dark:text-stone-400">
