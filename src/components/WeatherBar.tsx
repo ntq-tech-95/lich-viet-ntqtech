@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import {
+  detectCityByIp,
   fetchVietnamWeather,
   loadCachedWeather,
   loadSavedCity,
@@ -56,12 +57,27 @@ export function WeatherBar() {
     if (found) setCity(found);
   };
 
-  const handleUseGps = () => {
-    if (!('geolocation' in navigator)) {
-      setErrorMsg('Trình duyệt không hỗ trợ định vị GPS.');
+  const handleUseGps = async () => {
+    setLoading(true);
+    setErrorMsg(null);
+
+    const fallbackToIp = async () => {
+      const ipCity = await detectCityByIp();
+      if (ipCity) {
+        setCity(ipCity);
+        setErrorMsg(`Đã tự động nhận diện khu vực: ${ipCity.name}.`);
+      } else {
+        setLoading(false);
+        setErrorMsg('Không thể tự định vị — bạn hãy chọn tỉnh/thành trong danh sách.');
+      }
+    };
+
+    // Trên Electron Desktop (Windows/macOS), Chromium không có Google Geolocation key -> định vị nhanh qua IP
+    if (window.lichVietDesktop || !('geolocation' in navigator)) {
+      await fallbackToIp();
       return;
     }
-    setLoading(true);
+
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setCity({
@@ -72,10 +88,9 @@ export function WeatherBar() {
         });
       },
       () => {
-        setLoading(false);
-        setErrorMsg('Chưa được cấp quyền vị trí — bạn có thể chọn tỉnh/thành thủ công.');
+        void fallbackToIp();
       },
-      { timeout: 6000 },
+      { timeout: 6000, enableHighAccuracy: false },
     );
   };
 

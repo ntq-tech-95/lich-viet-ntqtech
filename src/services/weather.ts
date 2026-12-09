@@ -184,3 +184,32 @@ export async function fetchVietnamWeather(city: VietnamCity): Promise<WeatherDat
   saveCachedWeather(data);
   return data;
 }
+
+/**
+ * Xác định thành phố dự phòng theo IP (miễn phí, không cần API key) khi thiết bị
+ * không có GPS hoặc chạy trên Electron Desktop không có Google Location API.
+ */
+export async function detectCityByIp(): Promise<VietnamCity | null> {
+  try {
+    const res = await fetch('https://get.geojs.io/v1/ip/geo.json');
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      city?: string;
+      region?: string;
+      latitude?: string;
+      longitude?: string;
+    };
+    const lat = Number(data.latitude);
+    const lon = Number(data.longitude);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+    const label = data.city || data.region || 'Vị trí hiện tại';
+    return {
+      id: 'gps',
+      name: label,
+      lat: Number(lat.toFixed(4)),
+      lon: Number(lon.toFixed(4)),
+    };
+  } catch {
+    return null;
+  }
+}

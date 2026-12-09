@@ -31,11 +31,11 @@ workflows:
           mkdir -p ../release
           if [ -n "$ANDROID_KEYSTORE_PATH" ] && [ -f "$ANDROID_KEYSTORE_PATH" ]; then
             ./gradlew assembleRelease bundleRelease
-            cp app/build/outputs/apk/release/app-release.apk ../release/Lich-Viet-NTQTECH-2.3.0-release.apk
-            cp app/build/outputs/bundle/release/app-release.aab ../release/Lich-Viet-NTQTECH-2.3.0-release.aab
+            cp app/build/outputs/apk/release/app-release.apk ../release/Lich-Viet-NTQTECH-2.3.1-release.apk
+            cp app/build/outputs/bundle/release/app-release.aab ../release/Lich-Viet-NTQTECH-2.3.1-release.aab
           else
             ./gradlew assembleDebug
-            cp app/build/outputs/apk/debug/app-debug.apk ../release/Lich-Viet-NTQTECH-2.3.0.apk
+            cp app/build/outputs/apk/debug/app-debug.apk ../release/Lich-Viet-NTQTECH-2.3.1.apk
           fi
     artifacts:
       - release/*.apk
