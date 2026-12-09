@@ -16,6 +16,7 @@ import { MonthHighlightsCard } from './components/MonthHighlightsCard';
 import { NotificationModal } from './components/NotificationModal';
 import { PrayersModal } from './components/PrayersModal';
 import { UpdateModal } from './components/UpdateModal';
+import { WeatherBar } from './components/WeatherBar';
 import {
   convertSolar2Lunar,
   formatLunarMonthName,
@@ -228,6 +229,8 @@ function MainApp() {
       />
 
       <main className="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-7">
+        <WeatherBar />
+
         {todaysReminders.length > 0 && (
           <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-300 bg-gradient-to-r from-amber-100/90 to-red-50 px-4 py-2.5 text-sm font-semibold text-red-900 shadow-2xs dark:border-amber-800/60 dark:from-amber-950/60 dark:to-red-950/50 dark:text-amber-200">
             <span>🔔 Nhắc hôm nay: {todaysReminders.join(' · ')}</span>

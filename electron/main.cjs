@@ -48,7 +48,7 @@ function createWidgetWindow() {
   const { width: workWidth } = screen.getPrimaryDisplay().workAreaSize;
   widgetWindow = new BrowserWindow({
     width: 288,
-    height: 368,
+    height: 408,
     x: Math.max(20, workWidth - 312),
     y: 28,
     frame: false,

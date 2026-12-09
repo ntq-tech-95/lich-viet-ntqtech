@@ -116,6 +116,24 @@
         </LinearLayout>
     </LinearLayout>
 
+    <!-- Dòng thời tiết gọn -->
+    <TextView
+        android:id="@+id/widget_weather"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:background="@drawable/widget_lunar_pill"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:paddingLeft="10dp"
+        android:paddingTop="4dp"
+        android:paddingRight="10dp"
+        android:paddingBottom="4dp"
+        android:text="🌤️ Đang cập nhật thời tiết..."
+        android:textColor="#FEF3C7"
+        android:textSize="11sp"
+        android:textStyle="bold" />
+
     <!-- Chân thẻ: Câu Tục ngữ / Thành ngữ Việt Nam -->
     <TextView
         android:id="@+id/widget_proverb"

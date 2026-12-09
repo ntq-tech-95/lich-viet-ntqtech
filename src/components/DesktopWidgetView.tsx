@@ -4,6 +4,12 @@ import { formatLunarMonthName, getFullDayInfo } from '../core/lunar';
 import { getProverbForJd } from '../data/proverbs';
 import { useLiveClock } from '../hooks/useLiveClock';
 import {
+  fetchVietnamWeather,
+  loadCachedWeather,
+  loadSavedCity,
+  type WeatherData,
+} from '../services/weather';
+import {
   CornerFlourish,
   MoonPhaseVisual,
   TrongDongPattern,
@@ -13,11 +19,23 @@ import {
 export function DesktopWidgetView() {
   const { todaySolar } = useLiveClock();
   const [pinned, setPinned] = useState(true);
+  const [weather, setWeather] = useState<WeatherData | null>(loadCachedWeather);
 
   useEffect(() => {
     document.documentElement.style.background = 'transparent';
     document.body.style.background = 'transparent';
     document.body.style.overflow = 'hidden';
+
+    const syncWeather = () => {
+      fetchVietnamWeather(loadSavedCity())
+        .then(setWeather)
+        .catch(() => {
+          // Giữ dữ liệu cache khi mất mạng
+        });
+    };
+    syncWeather();
+    const timer = window.setInterval(syncWeather, 30 * 60_000);
+    return () => window.clearInterval(timer);
   }, []);
 
   const dayInfo = useMemo(
@@ -116,6 +134,18 @@ export function DesktopWidgetView() {
             </div>
           </div>
         </div>
+
+        {/* Thời tiết hiện tại */}
+        {weather && (
+          <div className="relative mt-2.5 flex items-center justify-between rounded-xl bg-black/25 px-2.5 py-1.5 text-[11px] font-semibold text-amber-100">
+            <span className="truncate">
+              {weather.icon} {weather.temp}°C · {weather.cityName}
+            </span>
+            <span className="shrink-0 text-[10px] text-amber-200/90">
+              {weather.description}
+            </span>
+          </div>
+        )}
 
         {/* Ngày lễ (nếu có) */}
         {dayInfo.holidays.length > 0 && (
