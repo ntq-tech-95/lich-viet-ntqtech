@@ -1,7 +1,7 @@
 {
   "name": "am-lich-viet-nam",
   "private": true,
-  "version": "2.4.0",
+  "version": "2.4.1",
   "author": "NTQ TECH",
   "description": "Ứng dụng Lịch Vạn Niên & Âm Lịch Việt Nam đa nền tảng (Windows, macOS, iOS, Android, Web/PWA)",
   "type": "module",

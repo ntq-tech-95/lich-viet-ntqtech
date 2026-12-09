@@ -1,0 +1,25 @@
+name: Keep Android Signing Keystore Cache Alive
+
+on:
+  schedule:
+    # Touch the cache every 5 days so GitHub Actions never evicts it after 7 days of inactivity
+    - cron: '0 2 */5 * *'
+  workflow_dispatch:
+
+jobs:
+  keep-alive:
+    name: Refresh Keystore Cache TTL
+    runs-on: ubuntu-latest
+    steps:
+      - name: Access persistent Android signing keystore cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.lichviet-signing
+          key: android-signing-keystore-v2
+      - name: Verify keystore present
+        run: |
+          if [ -f "$HOME/.lichviet-signing/debug.keystore" ]; then
+            echo "Persistent signing keystore is active and TTL refreshed."
+          else
+            echo "No cached debug keystore yet (will be created on next Android build, or using Release Secrets)."
+          fi
