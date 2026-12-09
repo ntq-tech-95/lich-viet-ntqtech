@@ -10,6 +10,10 @@ interface LichVietDesktopBridge {
   platform: string;
   setTrayTooltip: (tooltip: string) => void;
   showNotification: (title: string, body: string) => void;
+  toggleWidget?: () => void;
+  hideWidget?: () => void;
+  setWidgetPinned?: (pinned: boolean) => void;
+  openMainWindow?: () => void;
   downloadAndInstallUpdate: (
     downloadUrl: string,
     fileName: string,

@@ -5,6 +5,7 @@ const {
   Menu,
   nativeImage,
   Notification,
+  screen,
   shell,
   Tray,
 } = require('electron');
@@ -13,6 +14,7 @@ const https = require('https');
 const path = require('path');
 
 let mainWindow = null;
+let widgetWindow = null;
 let tray = null;
 let isQuitting = false;
 
@@ -37,6 +39,57 @@ function showAndFocusWindow() {
   mainWindow.focus();
 }
 
+function createWidgetWindow() {
+  if (widgetWindow && !widgetWindow.isDestroyed()) {
+    widgetWindow.show();
+    return;
+  }
+
+  const { width: workWidth } = screen.getPrimaryDisplay().workAreaSize;
+  widgetWindow = new BrowserWindow({
+    width: 288,
+    height: 368,
+    x: Math.max(20, workWidth - 312),
+    y: 28,
+    frame: false,
+    transparent: true,
+    resizable: false,
+    skipTaskbar: true,
+    alwaysOnTop: true,
+    hasShadow: false,
+    icon: resolveIconPath(),
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.cjs'),
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  });
+
+  if (process.env.VITE_DEV_SERVER_URL) {
+    widgetWindow.loadURL(`${process.env.VITE_DEV_SERVER_URL}#/widget`);
+  } else {
+    widgetWindow.loadFile(path.join(__dirname, '../dist/index.html'), {
+      hash: '/widget',
+    });
+  }
+
+  widgetWindow.on('closed', () => {
+    widgetWindow = null;
+  });
+}
+
+function toggleWidgetWindow() {
+  if (widgetWindow && !widgetWindow.isDestroyed()) {
+    if (widgetWindow.isVisible()) {
+      widgetWindow.hide();
+    } else {
+      widgetWindow.show();
+    }
+  } else {
+    createWidgetWindow();
+  }
+}
+
 function createTray() {
   const iconPath = resolveIconPath();
   if (!iconPath) return;
@@ -49,6 +102,10 @@ function createTray() {
     {
       label: 'Mở Lịch Việt',
       click: () => showAndFocusWindow(),
+    },
+    {
+      label: 'Hiện / Ẩn Mini Widget Desktop',
+      click: () => toggleWidgetWindow(),
     },
     { type: 'separator' },
     {
@@ -116,6 +173,26 @@ ipcMain.on('tray:set-tooltip', (_event, tooltip) => {
   if (tray && typeof tooltip === 'string' && tooltip.trim().length > 0) {
     tray.setToolTip(tooltip);
   }
+});
+
+ipcMain.on('widget:toggle', () => {
+  toggleWidgetWindow();
+});
+
+ipcMain.on('widget:hide', () => {
+  if (widgetWindow && !widgetWindow.isDestroyed()) {
+    widgetWindow.hide();
+  }
+});
+
+ipcMain.on('widget:set-pinned', (_event, pinned) => {
+  if (widgetWindow && !widgetWindow.isDestroyed()) {
+    widgetWindow.setAlwaysOnTop(Boolean(pinned));
+  }
+});
+
+ipcMain.on('widget:open-main', () => {
+  showAndFocusWindow();
 });
 
 ipcMain.on('desktop:notify', (_event, payload) => {

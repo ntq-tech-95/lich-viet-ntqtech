@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { DateConverterModal } from './components/DateConverterModal';
 import { DayDetailCard } from './components/DayDetailCard';
+import { DesktopWidgetView } from './components/DesktopWidgetView';
 import { DivinationModal } from './components/DivinationModal';
 import { EventModal } from './components/EventModal';
 import { EventsManagerModal } from './components/EventsManagerModal';
@@ -38,6 +39,14 @@ import {
 import { APP_VERSION } from './services/updater';
 
 export function App() {
+  if (typeof window !== 'undefined' && window.location.hash === '#/widget') {
+    return <DesktopWidgetView />;
+  }
+
+  return <MainApp />;
+}
+
+function MainApp() {
   const { theme, toggleTheme } = useTheme();
   const {
     events,
@@ -203,6 +212,11 @@ export function App() {
         onOpenHolidays={() => setShowHolidays(true)}
         onOpenNotifications={() => setShowNotifications(true)}
         onOpenCheckUpdate={() => setShowUpdateModal(true)}
+        onToggleDesktopWidget={
+          window.lichVietDesktop?.toggleWidget
+            ? () => window.lichVietDesktop?.toggleWidget?.()
+            : undefined
+        }
         onOpenInstallApp={!isInstalled ? () => setShowInstallApp(true) : undefined}
         onOpenAddEvent={() => {
           setEditingEvent(null);

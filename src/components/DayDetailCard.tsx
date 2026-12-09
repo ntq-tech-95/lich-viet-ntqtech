@@ -19,6 +19,7 @@ import {
   type FullDayInfo,
   type PersonalEvent,
 } from '../core/lunar';
+import { getProverbForJd } from '../data/proverbs';
 import {
   CornerFlourish,
   getMoonPhaseLabel,
@@ -104,6 +105,7 @@ export function DayDetailCard({
 
   const currentChiIdx = Math.floor(((currentHour + 1) % 24) / 2);
   const departureInfo = getLyThuanPhongDeparture(lunar.month, lunar.day);
+  const dailyProverb = getProverbForJd(lunar.jd);
 
   const yearZodiacSymbol = ZODIAC_CHIBI_SYMBOLS[astrology.yearCanChi.chiIndex];
   const dayZodiacSymbol = ZODIAC_CHIBI_SYMBOLS[astrology.dayCanChi.chiIndex];
@@ -211,6 +213,16 @@ export function DayDetailCard({
               <Flame className="h-3.5 w-3.5" />
               {astrology.napAm} ({astrology.nguHanh})
             </span>
+          </div>
+
+          {/* Tục ngữ / Ca dao Việt Nam mỗi ngày */}
+          <div className="rounded-2xl border border-amber-200/80 bg-gradient-to-r from-amber-50/90 to-red-50/50 px-3.5 py-2.5 dark:border-amber-900/40 dark:from-amber-950/35 dark:to-stone-900">
+            <p className="text-xs leading-relaxed font-semibold italic text-red-900 dark:text-amber-200">
+              {dailyProverb.icon} “{dailyProverb.text}”
+            </p>
+            <div className="mt-0.5 text-right text-[10px] font-medium text-stone-500 dark:text-stone-400">
+              — {dailyProverb.source}
+            </div>
           </div>
 
           {/* 3 ô Can Chi & Tiết Khí */}

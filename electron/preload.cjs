@@ -1,6 +1,6 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
-// Cầu nối an toàn giữa giao diện React và Electron Main Process (System Tray, Thông báo Desktop & Tự cập nhật)
+// Cầu nối an toàn giữa giao diện React và Electron Main Process (System Tray, Mini Widget, Thông báo & Tự cập nhật)
 contextBridge.exposeInMainWorld('lichVietDesktop', {
   platform: process.platform,
   setTrayTooltip: (tooltip) => {
@@ -8,6 +8,18 @@ contextBridge.exposeInMainWorld('lichVietDesktop', {
   },
   showNotification: (title, body) => {
     ipcRenderer.send('desktop:notify', { title, body });
+  },
+  toggleWidget: () => {
+    ipcRenderer.send('widget:toggle');
+  },
+  hideWidget: () => {
+    ipcRenderer.send('widget:hide');
+  },
+  setWidgetPinned: (pinned) => {
+    ipcRenderer.send('widget:set-pinned', pinned);
+  },
+  openMainWindow: () => {
+    ipcRenderer.send('widget:open-main');
   },
   downloadAndInstallUpdate: (downloadUrl, fileName) =>
     ipcRenderer.invoke('update:download-and-install', { downloadUrl, fileName }),

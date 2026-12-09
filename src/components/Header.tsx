@@ -6,6 +6,7 @@ import {
   CalendarDays,
   Compass,
   Download,
+  LayoutGrid,
   Moon,
   Plus,
   RefreshCw,
@@ -31,6 +32,7 @@ interface HeaderProps {
   onOpenHolidays: () => void;
   onOpenNotifications: () => void;
   onOpenCheckUpdate: () => void;
+  onToggleDesktopWidget?: () => void;
   onOpenInstallApp?: () => void;
   onOpenAddEvent: () => void;
   eventsCount: number;
@@ -56,6 +58,7 @@ export function Header({
   onOpenHolidays,
   onOpenNotifications,
   onOpenCheckUpdate,
+  onToggleDesktopWidget,
   onOpenInstallApp,
   onOpenAddEvent,
   eventsCount,
@@ -212,6 +215,18 @@ export function Header({
             <RefreshCw className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
             <span className="hidden 2xl:inline">Cập nhật</span>
           </button>
+
+          {onToggleDesktopWidget && (
+            <button
+              type="button"
+              onClick={onToggleDesktopWidget}
+              title="Hiện / Ẩn Mini Widget Lịch Bloc ngoài màn hình Desktop"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-sm font-semibold text-red-800 shadow-2xs transition hover:bg-amber-100 active:scale-[0.98] dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200 dark:hover:bg-amber-900/50"
+            >
+              <LayoutGrid className="h-4 w-4" />
+              <span className="hidden xl:inline">Widget</span>
+            </button>
+          )}
 
           {onOpenInstallApp && (
             <button
