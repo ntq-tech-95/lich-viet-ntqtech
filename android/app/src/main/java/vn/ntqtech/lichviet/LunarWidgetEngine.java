@@ -4,8 +4,8 @@ import java.util.Calendar;
 import java.util.TimeZone;
 
 /**
- * Bộ tính Âm lịch Việt Nam chuẩn UTC+7, Can Chi, Hoàng Đạo, Biểu tượng Con giáp & Tục ngữ
- * dùng trực tiếp cho Android Home Screen Widget (100% offline, không cần mở WebView).
+ * Bộ tính Âm lịch Việt Nam chuẩn UTC+7, Can Chi, Giờ Hoàng Đạo, Đếm ngược Tết,
+ * Biểu tượng Con giáp & Tục ngữ dùng trực tiếp cho Android Home Screen Widget (100% offline).
  */
 public final class LunarWidgetEngine {
     private static final double PI = Math.PI;
@@ -27,10 +27,25 @@ public final class LunarWidgetEngine {
     };
     private static final String[] LUNAR_MONTH_NAMES = {
         "", "Tháng Giêng", "Tháng Hai", "Tháng Ba", "Tháng Tư", "Tháng Năm", "Tháng Sáu",
-        "Tháng Bảy", "Tháng Tám", "Tháng Chín", "Tháng Mười", "Tháng Một", "Tháng Chạp"
+        "Tháng Bảy", "Tháng Tám", "Tháng Chín", "Tháng Mười", "Tháng 11 (Một)", "Tháng Chạp"
     };
     private static final boolean[] STAR_IS_HOANG_DAO = {
         true, true, false, false, true, true, false, true, false, false, true, false
+    };
+    // Bảng Giờ Hoàng Đạo theo Chi ngày (0=Tý .. 11=Hợi) khớp 100% với constants.ts
+    private static final int[][] AUSPICIOUS_HOURS_BY_DAY_CHI = {
+        {0, 1, 3, 6, 8, 9},   // Tý
+        {2, 3, 5, 8, 10, 11}, // Sửu
+        {0, 1, 4, 5, 7, 10},  // Dần
+        {0, 2, 3, 6, 7, 9},   // Mão
+        {2, 4, 5, 8, 9, 11},  // Thìn
+        {1, 4, 6, 7, 10, 11}, // Tỵ
+        {0, 1, 3, 6, 8, 9},   // Ngọ
+        {2, 3, 5, 8, 10, 11}, // Mùi
+        {0, 1, 4, 5, 7, 10},  // Thân
+        {0, 2, 3, 6, 7, 9},   // Dậu
+        {2, 4, 5, 8, 9, 11},  // Tuất
+        {1, 4, 6, 7, 10, 11}  // Hợi
     };
 
     private static final String[] PROVERBS = {
@@ -84,12 +99,15 @@ public final class LunarWidgetEngine {
         public final String zodiacIcon;
         public final String moonIcon;
         public final boolean isHoangDao;
+        public final String hoangDaoHoursLabel;
+        public final String countdownLabel;
         public final String proverb;
 
         WidgetDaySnapshot(
             int solarDay, int solarMonth, int solarYear, String weekday,
             int lunarDay, String lunarMonthLabel, String yearCanChi, String dayCanChi,
-            String zodiacIcon, String moonIcon, boolean isHoangDao, String proverb
+            String zodiacIcon, String moonIcon, boolean isHoangDao,
+            String hoangDaoHoursLabel, String countdownLabel, String proverb
         ) {
             this.solarDay = solarDay;
             this.solarMonth = solarMonth;
@@ -102,6 +120,8 @@ public final class LunarWidgetEngine {
             this.zodiacIcon = zodiacIcon;
             this.moonIcon = moonIcon;
             this.isHoangDao = isHoangDao;
+            this.hoangDaoHoursLabel = hoangDaoHoursLabel;
+            this.countdownLabel = countdownLabel;
             this.proverb = proverb;
         }
     }
@@ -137,6 +157,9 @@ public final class LunarWidgetEngine {
         String moonIcon = getMoonPhaseEmoji(lDay);
         int proverbIdx = ((jd % PROVERBS.length) + PROVERBS.length) % PROVERBS.length;
 
+        String hoangDaoHoursLabel = formatHoangDaoHours(dayChi);
+        String countdownLabel = resolveHolidayOrTetCountdown(dd, mm, lDay, lMonth, lYear, isLeap, jd);
+
         return new WidgetDaySnapshot(
             dd,
             mm,
@@ -149,8 +172,65 @@ public final class LunarWidgetEngine {
             ZODIAC_ICONS[yearChi],
             moonIcon,
             isHoangDao,
+            hoangDaoHoursLabel,
+            countdownLabel,
             PROVERBS[proverbIdx]
         );
+    }
+
+    private static String formatHoangDaoHours(int dayChi) {
+        int[] good = AUSPICIOUS_HOURS_BY_DAY_CHI[((dayChi % 12) + 12) % 12];
+        StringBuilder sb = new StringBuilder("⏰ Giờ tốt: ");
+        for (int i = 0; i < Math.min(4, good.length); i++) {
+            if (i > 0) sb.append(" · ");
+            sb.append(CHI[good[i]]);
+        }
+        return sb.toString();
+    }
+
+    private static String resolveHolidayOrTetCountdown(
+        int dd, int mm, int lDay, int lMonth, int lYear, boolean isLeap, int todayJd
+    ) {
+        // Kiểm tra ngày lễ lớn hôm nay trước
+        if (!isLeap && lMonth == 1 && lDay >= 1 && lDay <= 3) return "🎉 Tết Nguyên Đán";
+        if (!isLeap && lMonth == 1 && lDay == 15) return "🌕 Rằm Tháng Giêng";
+        if (!isLeap && lMonth == 3 && lDay == 10) return "🏯 Giỗ Tổ Hùng Vương";
+        if (!isLeap && lMonth == 4 && lDay == 15) return "🪷 Lễ Phật Đản";
+        if (!isLeap && lMonth == 5 && lDay == 5) return "🌿 Tết Đoan Ngọ";
+        if (!isLeap && lMonth == 7 && lDay == 15) return "🌺 Lễ Vu Lan";
+        if (!isLeap && lMonth == 8 && lDay == 15) return "🥮 Tết Trung Thu";
+        if (!isLeap && lMonth == 12 && lDay == 23) return "🐟 Ông Công Ông Táo";
+        if (dd == 1 && mm == 1) return "🎆 Tết Dương Lịch";
+        if (dd == 30 && mm == 4) return "🇻🇳 Giải phóng miền Nam";
+        if (dd == 1 && mm == 5) return "🎉 Quốc tế Lao động";
+        if (dd == 2 && mm == 9) return "🇻🇳 Quốc khánh 2/9";
+        if (dd == 20 && mm == 11) return "💐 Ngày Nhà giáo VN";
+        if (dd == 24 && mm == 11) return "🏮 Ngày Văn hóa VN";
+
+        // Tính đếm ngược Tết Nguyên Đán kế tiếp
+        int targetYear = lYear;
+        int tetJd = findLunarNewYearJd(targetYear);
+        if (tetJd < todayJd) {
+            targetYear += 1;
+            tetJd = findLunarNewYearJd(targetYear);
+        }
+        int diff = Math.max(0, tetJd - todayJd);
+        int tCan = ((targetYear + 6) % 10 + 10) % 10;
+        int tChi = ((targetYear + 8) % 12 + 12) % 12;
+        if (diff == 0) return "🎆 Chúc Mừng Năm Mới!";
+        return "🏮 Tết " + CAN[tCan] + " " + CHI[tChi] + ": " + diff + " ngày";
+    }
+
+    private static int findLunarNewYearJd(int lunarYear) {
+        int a11 = getLunarMonth11(lunarYear - 1);
+        int b11 = getLunarMonth11(lunarYear);
+        int k = (int) Math.round((a11 - J2000_NEW_MOON_JD) / SYNODIC_MONTH);
+        int off = 2; // Tháng 11 -> Tháng 12 -> Tháng Giêng
+        if (b11 - a11 > 365) {
+            int leapOff = getLeapMonthOffset(a11);
+            if (leapOff <= 2) off = 3;
+        }
+        return getNewMoonDay(k + off);
     }
 
     private static String getMoonPhaseEmoji(int lunarDay) {

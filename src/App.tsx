@@ -17,6 +17,7 @@ import { NotificationModal } from './components/NotificationModal';
 import { PrayersModal } from './components/PrayersModal';
 import { UpdateModal } from './components/UpdateModal';
 import { WeatherBar } from './components/WeatherBar';
+import { WidgetSettingsModal } from './components/WidgetSettingsModal';
 import {
   convertSolar2Lunar,
   formatLunarMonthName,
@@ -80,6 +81,7 @@ function MainApp() {
   const [showNotifications, setShowNotifications] = useState(false);
   const [showInstallApp, setShowInstallApp] = useState(false);
   const [showUpdateModal, setShowUpdateModal] = useState(false);
+  const [showWidgetSettings, setShowWidgetSettings] = useState(false);
 
   const [notificationSettings, setNotificationSettings] =
     useState<NotificationSettings>(loadNotificationSettings);
@@ -213,11 +215,7 @@ function MainApp() {
         onOpenHolidays={() => setShowHolidays(true)}
         onOpenNotifications={() => setShowNotifications(true)}
         onOpenCheckUpdate={() => setShowUpdateModal(true)}
-        onToggleDesktopWidget={
-          window.lichVietDesktop?.toggleWidget
-            ? () => window.lichVietDesktop?.toggleWidget?.()
-            : undefined
-        }
+        onOpenWidgetSettings={() => setShowWidgetSettings(true)}
         onOpenInstallApp={!isInstalled ? () => setShowInstallApp(true) : undefined}
         onOpenAddEvent={() => {
           setEditingEvent(null);
@@ -413,6 +411,17 @@ function MainApp() {
 
       {showUpdateModal && (
         <UpdateModal onClose={() => setShowUpdateModal(false)} />
+      )}
+
+      {showWidgetSettings && (
+        <WidgetSettingsModal
+          onClose={() => setShowWidgetSettings(false)}
+          onToggleDesktopWidget={
+            window.lichVietDesktop?.toggleWidget
+              ? () => window.lichVietDesktop?.toggleWidget?.()
+              : undefined
+          }
+        />
       )}
     </div>
   );

@@ -196,14 +196,13 @@ jobs:
           cat <<EOF > release-notes.md
           ## Lịch Việt ${TAG} — NTQ TECH
 
-          - Tra cứu Lịch Âm Dương chuẩn UTC+7, Can Chi, Giờ Hoàng Đạo, Tiết Khí
-          - Bổ sung Ngày Văn hóa Việt Nam (24/11) & Đêm Giao Thừa (29/30 tháng Chạp)
-          - Tra cứu Ngày Tốt (Hoàng Đạo), Văn khấn cổ truyền Offline & Quản lý Sự kiện/Giỗ chạp kèm đếm ngược
-          - Nhắc lịch Mùng 1, Ngày Rằm & Giỗ chạp (hỗ trợ nhắc trước 1–3 ngày)
-          - Font chữ đóng gói Offline 100% & System Tray trên Windows/macOS
+          - Tùy chỉnh Widget toàn diện (Android & Windows): thanh trượt độ trong suốt 0%–100%, 4 chủ đề màu nền (Đỏ Sơn Mài, Ngọc Bích, Đêm Huyền, Kính Mờ) và bật/tắt độc lập từng thành phần (Giờ Hoàng Đạo, Đếm ngược Tết, Thời tiết, Ca dao/Tục ngữ)
+          - Thời tiết chuẩn xác hơn với đủ 63 tỉnh/thành & tìm kiếm mọi quận/huyện Việt Nam, dịch ngược tọa độ GPS ra tên địa danh thật + biểu tượng vùng miền, phân biệt ngày/đêm
+          - Sửa bố cục Widget co giãn tự động (hết khoảng trống thừa), hiển thị rõ "Tháng 11 (Một)" và tự động nhảy ngày lúc 00:00 trên Xiaomi/HyperOS
+          - Đầy đủ Tử Vi, Tứ Trụ Bát Tự, Phong Thủy Lỗ Ban, Xem Ngày Tốt, Văn Khấn Offline, Huyền Học & Tự động cập nhật 1 chạm
 
           ### Hướng dẫn cài đặt
-          - **Android:** Tải file \`.apk\` và mở để cài đặt.
+          - **Android:** Tải file \`.apk\` và mở để cài đè trực tiếp (từ v2.4.1 trở đi dùng chung chữ ký cố định).
           - **Windows:** Tải \`Lich Viet Setup ...exe\` (bản cài đặt) hoặc \`Lich Viet ...exe\` (bản chạy ngay không cần cài).
           - **macOS:** Tải file \`.dmg\`.
           EOF

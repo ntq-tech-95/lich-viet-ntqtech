@@ -1,158 +1,232 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/widget_bg_lacquer"
-    android:orientation="vertical"
-    android:paddingLeft="11dp"
-    android:paddingTop="8dp"
-    android:paddingRight="11dp"
-    android:paddingBottom="9dp">
+    android:layout_height="match_parent">
 
-    <!-- Dòng 1: Tiêu đề tháng năm Dương + Hoàng Đạo -->
-    <LinearLayout
+    <!-- Lớp nền tùy chỉnh màu sắc & độ trong suốt (setImageAlpha 0..255) -->
+    <ImageView
+        android:id="@+id/widget_bg_image"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_bg_lacquer" />
 
-        <TextView
-            android:id="@+id/widget_header_month"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="🏮 LỊCH VIỆT · THÁNG 12 / 2026"
-            android:textColor="#FEF3C7"
-            android:textSize="10.5sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/widget_hoang_dao"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/widget_lunar_pill"
-            android:paddingLeft="7dp"
-            android:paddingTop="1.5dp"
-            android:paddingRight="7dp"
-            android:paddingBottom="1.5dp"
-            android:text="✨ Hoàng Đạo"
-            android:textColor="#FFFFFF"
-            android:textSize="9.5sp"
-            android:textStyle="bold" />
-    </LinearLayout>
-
-    <!-- Dòng 2: Dương lịch trái + Âm lịch phải (gọn gàng để dành chỗ cho Thời tiết & Tục ngữ) -->
+    <!-- Lớp nội dung cân đối linh hoạt theo kích thước widget 4x2 -> 4x4 -->
     <LinearLayout
+        android:id="@+id/widget_content"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:layout_height="match_parent"
         android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:orientation="vertical"
+        android:paddingLeft="11dp"
+        android:paddingTop="8dp"
+        android:paddingRight="11dp"
+        android:paddingBottom="8dp">
 
+        <!-- Dòng 1: Tiêu đề tháng năm Dương + Hoàng Đạo (có thể ẩn/hiện) -->
         <LinearLayout
-            android:layout_width="0dp"
+            android:id="@+id/widget_header_row"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <TextView
-                android:id="@+id/widget_solar_day"
-                android:layout_width="wrap_content"
+                android:id="@+id/widget_header_month"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:text="09"
-                android:textColor="#FFFFFF"
-                android:textSize="32sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/widget_weekday"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Thứ Tư"
-                android:textColor="#FDE68A"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/widget_lunar_pill"
-            android:gravity="end"
-            android:orientation="vertical"
-            android:paddingLeft="9dp"
-            android:paddingTop="4dp"
-            android:paddingRight="9dp"
-            android:paddingBottom="4dp">
-
-            <TextView
-                android:id="@+id/widget_lunar_day"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="🌑 1 ÂL"
-                android:textColor="#FFFFFF"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/widget_lunar_month"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Tháng Một"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:shadowColor="#99000000"
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="2"
+                android:text="🏮 LỊCH VIỆT · THÁNG 12 / 2026"
                 android:textColor="#FEF3C7"
                 android:textSize="10.5sp"
                 android:textStyle="bold" />
 
             <TextView
-                android:id="@+id/widget_canchi"
+                android:id="@+id/widget_hoang_dao"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:background="@drawable/widget_lunar_pill"
+                android:paddingLeft="7dp"
+                android:paddingTop="1.5dp"
+                android:paddingRight="7dp"
+                android:paddingBottom="1.5dp"
+                android:text="✨ Hoàng Đạo"
+                android:textColor="#FFFFFF"
+                android:textSize="9.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Dòng 2: Dương lịch trái + Âm lịch phải (giãn đều chiều dọc khi kéo widget cao) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="3dp"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/widget_solar_day"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:shadowColor="#AA000000"
+                    android:shadowDx="0"
+                    android:shadowDy="2"
+                    android:shadowRadius="3"
+                    android:text="13"
+                    android:textColor="#FFFFFF"
+                    android:textSize="38sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/widget_weekday"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:shadowColor="#99000000"
+                    android:shadowDx="0"
+                    android:shadowDy="1"
+                    android:shadowRadius="2"
+                    android:text="Chủ Nhật"
+                    android:textColor="#FDE68A"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/widget_lunar_pill"
+                android:gravity="end"
+                android:orientation="vertical"
+                android:paddingLeft="9dp"
+                android:paddingTop="4dp"
+                android:paddingRight="9dp"
+                android:paddingBottom="4dp">
+
+                <TextView
+                    android:id="@+id/widget_lunar_day"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="🌒 5 ÂL"
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/widget_lunar_month"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Tháng 11 (Một)"
+                    android:textColor="#FEF3C7"
+                    android:textSize="10.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/widget_canchi"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="🐴 Bính Ngọ · Tân Dậu"
+                    android:textColor="#FDE68A"
+                    android:textSize="9.5sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Dòng 3: Thời tiết trực tiếp + Biểu tượng vùng miền (chạm để làm mới ngay) -->
+        <TextView
+            android:id="@+id/widget_weather"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/widget_lunar_pill"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:paddingLeft="9dp"
+            android:paddingTop="3.5dp"
+            android:paddingRight="9dp"
+            android:paddingBottom="3.5dp"
+            android:text="🌤️ Đang tải thời tiết khu vực..."
+            android:textColor="#FEF3C7"
+            android:textSize="10.5sp"
+            android:textStyle="bold" />
+
+        <!-- Dòng 4: Giờ Hoàng Đạo + Đếm ngược Tết / Ngày lễ (có thể bật/tắt độc lập) -->
+        <LinearLayout
+            android:id="@+id/widget_extra_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/widget_hoang_dao_hours"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/widget_lunar_pill"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="🐴 Bính Ngọ · Đinh Tỵ"
+                android:paddingLeft="7dp"
+                android:paddingTop="2.5dp"
+                android:paddingRight="7dp"
+                android:paddingBottom="2.5dp"
+                android:text="⏰ Tý · Sửu · Mão · Ngọ"
+                android:textColor="#FEF3C7"
+                android:textSize="9.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/widget_countdown"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="4dp"
+                android:background="@drawable/widget_lunar_pill"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:paddingLeft="7dp"
+                android:paddingTop="2.5dp"
+                android:paddingRight="7dp"
+                android:paddingBottom="2.5dp"
+                android:text="🏮 Tết: 55 ngày"
                 android:textColor="#FDE68A"
-                android:textSize="9.5sp" />
+                android:textSize="9.5sp"
+                android:textStyle="bold" />
         </LinearLayout>
+
+        <!-- Dòng 5: Câu Ca dao / Tục ngữ Việt Nam mỗi ngày (luôn cân đối, không bị cắt) -->
+        <TextView
+            android:id="@+id/widget_proverb"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/widget_quote_bg"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:maxLines="2"
+            android:paddingLeft="9dp"
+            android:paddingTop="5dp"
+            android:paddingRight="9dp"
+            android:paddingBottom="5dp"
+            android:text="🪷 Có công mài sắt, có ngày nên kim."
+            android:textColor="#7F1D1D"
+            android:textSize="10.5sp"
+            android:textStyle="italic|bold" />
     </LinearLayout>
-
-    <!-- Dòng 3: Thời tiết trực tiếp + Biểu tượng vùng miền (chạm vào để làm mới ngay) -->
-    <TextView
-        android:id="@+id/widget_weather"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="5dp"
-        android:background="@drawable/widget_lunar_pill"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:paddingLeft="9dp"
-        android:paddingTop="3.5dp"
-        android:paddingRight="9dp"
-        android:paddingBottom="3.5dp"
-        android:text="🌤️ Đang tải thời tiết khu vực..."
-        android:textColor="#FEF3C7"
-        android:textSize="10.5sp"
-        android:textStyle="bold" />
-
-    <!-- Dòng 4: Câu Ca dao / Tục ngữ Việt Nam mỗi ngày (luôn hiện đầy đủ, không bị cắt) -->
-    <TextView
-        android:id="@+id/widget_proverb"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="5dp"
-        android:background="@drawable/widget_quote_bg"
-        android:ellipsize="end"
-        android:gravity="center_vertical"
-        android:maxLines="2"
-        android:paddingLeft="9dp"
-        android:paddingTop="5dp"
-        android:paddingRight="9dp"
-        android:paddingBottom="5dp"
-        android:text="🪷 Có công mài sắt, có ngày nên kim."
-        android:textColor="#7F1D1D"
-        android:textSize="10.5sp"
-        android:textStyle="italic|bold" />
-</LinearLayout>
+</FrameLayout>

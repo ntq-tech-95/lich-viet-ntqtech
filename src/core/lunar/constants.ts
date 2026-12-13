@@ -67,7 +67,7 @@ export const LUNAR_MONTH_NAMES = [
   'Tháng Tám',
   'Tháng Chín',
   'Tháng Mười',
-  'Tháng Một',
+  'Tháng 11 (Một)',
   'Tháng Chạp',
 ] as const;
 
