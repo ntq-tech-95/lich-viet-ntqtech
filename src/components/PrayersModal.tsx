@@ -65,10 +65,10 @@ export function PrayersModal({ onClose }: PrayersModalProps) {
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <BookOpen className="h-5 w-5 text-red-700 dark:text-amber-400" />
-            <h2 className="text-lg font-bold text-stone-900 dark:text-stone-100">
+        <div className="flex shrink-0 items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <BookOpen className="h-5 w-5 shrink-0 text-red-700 dark:text-amber-400" />
+            <h2 className="truncate text-base font-bold text-stone-900 sm:text-lg dark:text-stone-100">
               Văn khấn cổ truyền Việt Nam
             </h2>
           </div>
@@ -76,15 +76,15 @@ export function PrayersModal({ onClose }: PrayersModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Đóng"
-            className="rounded-lg p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700 dark:hover:bg-stone-800 dark:hover:text-stone-200"
+            className="shrink-0 rounded-lg p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700 dark:hover:bg-stone-800 dark:hover:text-stone-200"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Tìm kiếm & Bộ lọc */}
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <div className="relative flex-1 min-w-[200px]">
+        <div className="mt-2.5 flex shrink-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+          <div className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-stone-400" />
             <input
               type="text"
@@ -94,13 +94,13 @@ export function PrayersModal({ onClose }: PrayersModalProps) {
               className="w-full rounded-xl border border-stone-200 bg-stone-50 py-1.5 pr-3 pl-9 text-xs text-stone-900 outline-none focus:border-red-500 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100"
             />
           </div>
-          <div className="flex flex-wrap gap-1">
+          <div className="flex gap-1 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0">
             {CATEGORY_TABS.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setCategory(tab.id)}
-                className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+                className={`shrink-0 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
                   category === tab.id
                     ? 'bg-red-700 text-white dark:bg-red-600'
                     : 'bg-stone-100 text-stone-600 hover:bg-stone-200 dark:bg-stone-800 dark:text-stone-300'
@@ -113,9 +113,9 @@ export function PrayersModal({ onClose }: PrayersModalProps) {
         </div>
 
         {/* Nội dung 2 cột */}
-        <div className="mt-3 grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-hidden md:grid-cols-12">
+        <div className="mt-2.5 grid min-h-0 flex-1 grid-cols-1 gap-2.5 overflow-hidden md:grid-cols-12 md:gap-3">
           {/* Danh sách bài văn khấn */}
-          <ul className="space-y-1.5 overflow-y-auto pr-1 md:col-span-4 max-h-40 md:max-h-none">
+          <ul className="max-h-28 space-y-1.5 overflow-y-auto pr-1 md:col-span-4 md:max-h-none">
             {filtered.map((item) => {
               const isSelected = item.id === activePrayer.id;
               return (

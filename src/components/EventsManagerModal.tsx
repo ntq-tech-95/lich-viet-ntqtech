@@ -137,23 +137,23 @@ export function EventsManagerModal({
         className="flex max-h-[88vh] w-full max-w-xl flex-col rounded-3xl border border-amber-200 bg-white p-5 shadow-xl dark:border-stone-800 dark:bg-stone-900"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <CalendarDays className="h-5 w-5 text-red-700 dark:text-amber-400" />
-            <h2 className="text-lg font-bold text-stone-900 dark:text-stone-100">
-              Sự kiện & Giỗ chạp ({events.length})
+        <div className="flex shrink-0 items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <CalendarDays className="h-5 w-5 shrink-0 text-red-700 dark:text-amber-400" />
+            <h2 className="truncate text-base font-bold text-stone-900 sm:text-lg dark:text-stone-100">
+              Sự kiện &amp; Giỗ chạp ({events.length})
             </h2>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1.5">
             <button
               type="button"
               onClick={() => {
                 onClose();
                 onAddEvent();
               }}
-              className="inline-flex items-center gap-1 rounded-xl bg-red-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-800"
+              className="inline-flex items-center gap-1 whitespace-nowrap rounded-xl bg-red-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-800"
             >
-              <CalendarPlus className="h-3.5 w-3.5" />
+              <CalendarPlus className="h-3.5 w-3.5 shrink-0" />
               Thêm mới
             </button>
             <button
@@ -168,7 +168,7 @@ export function EventsManagerModal({
         </div>
 
         {/* Tìm kiếm & Lọc nhóm */}
-        <div className="mt-3 space-y-2">
+        <div className="mt-2.5 shrink-0 space-y-2">
           <div className="relative">
             <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-stone-400" />
             <input
@@ -179,7 +179,7 @@ export function EventsManagerModal({
               className="w-full rounded-xl border border-stone-200 bg-stone-50 py-2 pr-3 pl-9 text-xs text-stone-900 outline-none focus:border-red-500 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100"
             />
           </div>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0">
             {(
               [
                 { id: 'all', label: 'Tất cả' },
@@ -193,7 +193,7 @@ export function EventsManagerModal({
                 key={tab.id}
                 type="button"
                 onClick={() => setCategory(tab.id)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                className={`shrink-0 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                   category === tab.id
                     ? 'bg-red-700 text-white dark:bg-red-600'
                     : 'bg-stone-100 text-stone-600 hover:bg-stone-200 dark:bg-stone-800 dark:text-stone-300'

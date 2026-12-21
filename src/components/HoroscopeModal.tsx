@@ -107,70 +107,69 @@ export function HoroscopeModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-red-700 dark:text-amber-400" />
-            <h2 className="text-lg font-bold text-stone-900 dark:text-stone-100">
-              Tử Vi, Bản Mệnh & Vận Hạn theo Tuổi
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-amber-200/70 pb-2.5 dark:border-stone-800">
+          <div className="flex min-w-0 items-center gap-2">
+            <Sparkles className="h-5 w-5 shrink-0 text-red-700 dark:text-amber-400" />
+            <h2 className="truncate text-base font-bold text-stone-900 sm:text-lg dark:text-stone-100">
+              Tử Vi, Bản Mệnh &amp; Vận Hạn
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Đóng"
-            className="rounded-lg p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700 dark:hover:bg-stone-800 dark:hover:text-stone-200"
+            className="shrink-0 rounded-lg p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700 dark:hover:bg-stone-800 dark:hover:text-stone-200"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        {/* Bộ chọn Năm sinh, Giới tính, Năm xem */}
-        <div className="mt-3 grid grid-cols-3 gap-2 rounded-2xl border border-amber-200/80 bg-amber-50/50 p-3 dark:border-stone-800 dark:bg-stone-800/40">
-          <label className="text-xs font-semibold text-stone-600 dark:text-stone-300">
-            Năm sinh (ÂL)
-            <select
-              value={birthYear}
-              onChange={(e) => setBirthYear(Number(e.target.value))}
-              className="mt-1 w-full rounded-xl border border-amber-200 bg-white px-2.5 py-1.5 text-sm font-bold text-stone-900 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
-            >
-              {Array.from({ length: 111 }, (_, i) => 2030 - i).map((y) => (
-                <option key={y} value={y}>
-                  {y}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="text-xs font-semibold text-stone-600 dark:text-stone-300">
-            Giới tính
-            <select
-              value={gender}
-              onChange={(e) => setGender(e.target.value as Gender)}
-              className="mt-1 w-full rounded-xl border border-amber-200 bg-white px-2.5 py-1.5 text-sm font-bold text-stone-900 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
-            >
-              <option value="male">Nam mạng</option>
-              <option value="female">Nữ mạng</option>
-            </select>
-          </label>
-
-          <label className="text-xs font-semibold text-stone-600 dark:text-stone-300">
-            Năm xem hạn
-            <select
-              value={targetYear}
-              onChange={(e) => setTargetYear(Number(e.target.value))}
-              className="mt-1 w-full rounded-xl border border-amber-200 bg-white px-2.5 py-1.5 text-sm font-bold text-stone-900 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
-            >
-              {Array.from({ length: 21 }, (_, i) => 2020 + i).map((y) => (
-                <option key={y} value={y}>
-                  {y}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-
-        {/* Nội dung cuộn */}
+        {/* Nội dung cuộn chung (gồm cả bộ chọn năm sinh trên mobile để không tốn diện tích cố định) */}
         <div className="mt-3 flex-1 space-y-3.5 overflow-y-auto pr-1">
+          {/* Bộ chọn Năm sinh, Giới tính, Năm xem */}
+          <div className="grid grid-cols-3 gap-2 rounded-2xl border border-amber-200/80 bg-amber-50/50 p-2.5 sm:p-3 dark:border-stone-800 dark:bg-stone-800/40">
+            <label className="text-[11px] font-semibold text-stone-600 sm:text-xs dark:text-stone-300">
+              Năm sinh (ÂL)
+              <select
+                value={birthYear}
+                onChange={(e) => setBirthYear(Number(e.target.value))}
+                className="mt-1 w-full rounded-xl border border-amber-200 bg-white px-2 py-1.5 text-xs font-bold text-stone-900 sm:px-2.5 sm:text-sm dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
+              >
+                {Array.from({ length: 111 }, (_, i) => 2030 - i).map((y) => (
+                  <option key={y} value={y}>
+                    {y}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="text-[11px] font-semibold text-stone-600 sm:text-xs dark:text-stone-300">
+              Giới tính
+              <select
+                value={gender}
+                onChange={(e) => setGender(e.target.value as Gender)}
+                className="mt-1 w-full rounded-xl border border-amber-200 bg-white px-2 py-1.5 text-xs font-bold text-stone-900 sm:px-2.5 sm:text-sm dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
+              >
+                <option value="male">Nam mạng</option>
+                <option value="female">Nữ mạng</option>
+              </select>
+            </label>
+
+            <label className="text-[11px] font-semibold text-stone-600 sm:text-xs dark:text-stone-300">
+              Năm xem hạn
+              <select
+                value={targetYear}
+                onChange={(e) => setTargetYear(Number(e.target.value))}
+                className="mt-1 w-full rounded-xl border border-amber-200 bg-white px-2 py-1.5 text-xs font-bold text-stone-900 sm:px-2.5 sm:text-sm dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
+              >
+                {Array.from({ length: 21 }, (_, i) => 2020 + i).map((y) => (
+                  <option key={y} value={y}>
+                    {y}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
           {/* 1. Tổng quan Bản Mệnh */}
           <div className="rounded-2xl border border-red-200 bg-gradient-to-br from-red-50/90 to-amber-50/80 p-4 dark:border-red-900/50 dark:from-red-950/40 dark:to-amber-950/30">
             <div className="flex flex-wrap items-center justify-between gap-2">

@@ -198,14 +198,14 @@ export function DivinationModal({ currentYear, onClose }: DivinationModalProps) 
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Stars className="h-5 w-5 text-red-700 dark:text-amber-400" />
-            <div>
-              <h2 className="text-lg font-bold text-stone-900 dark:text-stone-100">
-                Góc Huyền Học Chuyên Sâu (Đông – Tây Phương)
+        <div className="flex shrink-0 items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <Stars className="h-5 w-5 shrink-0 text-red-700 dark:text-amber-400" />
+            <div className="min-w-0">
+              <h2 className="truncate text-base font-bold text-stone-900 sm:text-lg dark:text-stone-100">
+                Góc Huyền Học Chuyên Sâu
               </h2>
-              <p className="text-[11px] text-stone-500 dark:text-stone-400">
+              <p className="hidden text-[11px] text-stone-500 sm:block dark:text-stone-400">
                 Tứ Trụ Bát Tự · Cân Xương · Thần Số Học Pitago · Tarot · 64 Quẻ Kinh Dịch · Hoàng Đạo · Hợp Tuổi
               </p>
             </div>
@@ -214,14 +214,14 @@ export function DivinationModal({ currentYear, onClose }: DivinationModalProps) 
             type="button"
             onClick={onClose}
             aria-label="Đóng"
-            className="rounded-lg p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700 dark:hover:bg-stone-800 dark:hover:text-stone-200"
+            className="shrink-0 rounded-lg p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700 dark:hover:bg-stone-800 dark:hover:text-stone-200"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        {/* Thanh 6 Tab */}
-        <div className="mt-3 flex flex-wrap gap-1.5 border-b border-amber-200/70 pb-3 dark:border-stone-800">
+        {/* Thanh Tab cuộn ngang gọn trên mobile */}
+        <div className="mt-2.5 flex shrink-0 gap-1.5 overflow-x-auto border-b border-amber-200/70 pb-2.5 sm:flex-wrap sm:overflow-visible dark:border-stone-800">
           {TABS.map((item) => {
             const Icon = item.icon;
             const active = tab === item.id;
@@ -230,13 +230,13 @@ export function DivinationModal({ currentYear, onClose }: DivinationModalProps) 
                 key={item.id}
                 type="button"
                 onClick={() => setTab(item.id)}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                   active
                     ? 'bg-red-700 text-white shadow-xs dark:bg-red-600'
                     : 'bg-stone-100 text-stone-700 hover:bg-amber-50 hover:text-red-800 dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
+                <Icon className="h-3.5 w-3.5 shrink-0" />
                 {item.label}
               </button>
             );
